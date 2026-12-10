@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nature Recovery Engine</title>
+<title>Nature Recovery Engine v2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
@@ -53,7 +53,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 @media(max-width:600px){.chips{display:grid;grid-template-columns:1fr 1fr}.chips button{font-size:13px;text-align:left}.seg{width:100%}.seg button{flex:1 1 auto;padding:0 10px}}
 </style>
 <header class="band top"><div class="wrap">
-  <p class="lab" style="color:var(--mute)">Nature Recovery Opportunity Engine</p>
+  <p class="lab" style="color:var(--mute)">Nature Recovery Opportunity Engine · version 2</p>
   <div class="head">
     <h1>Where new habitat joins up the most</h1>
     <p class="lead">Pick a place in England and a habitat. The engine maps what is already there, finds the gaps that keep it apart, and spends a small land budget where it joins up most. Then it writes the brief.</p>
@@ -84,7 +84,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 .fig canvas{cursor:crosshair}.fig #bm{pointer-events:none;transition:opacity .15s}.fade{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}.fade input{width:130px;accent-color:#CD8161}
 .attr{position:absolute;left:6px;bottom:4px;font-size:11px;line-height:1.3;color:var(--ink);background:color-mix(in srgb,var(--bg) 82%,transparent);padding:1px 5px;max-width:60%;pointer-events:none}.fig svg{pointer-events:none;overflow:visible}
 .load[hidden]{display:none}.load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:15px;text-align:center;padding:20px}
-.under{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 16px;margin-top:12px}
+.under{display:grid;gap:10px;margin-top:12px}.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.rl{font:500 13px/1.2 Inter,system-ui,sans-serif;color:var(--mute);width:64px;flex:none}.side{display:grid;gap:16px;align-content:start}
+.gb{display:grid;grid-template-columns:9.5em minmax(0,1fr) auto;align-items:center;gap:8px;font-size:13.5px;margin:3px 0}.gb b{height:8px;display:block;border-radius:1px}.gb em{font-style:normal;color:var(--mute);font-variant-numeric:tabular-nums}
+.spl{list-style:none;margin:6px 0 0;padding:0 6px 0 0;max-height:440px;overflow-y:auto;overscroll-behavior:contain;border-bottom:.5px solid var(--ink)}.fade[hidden]{display:none}.spl h5{font:500 13px/1.3 Inter,system-ui,sans-serif;color:var(--mute);margin:12px 0 2px;display:flex;align-items:center;gap:6px}.spl button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;padding:7px 4px;border-bottom:.5px solid var(--rule);cursor:pointer;font-size:14px;line-height:1.3}.spl button:focus-visible{outline:2px solid var(--acc)}.spl button[aria-pressed=true]{background:var(--bg);box-shadow:inset 3px 0 0 var(--ink)}.spl i{color:var(--mute)}.spl span{color:var(--mute);font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+@media(max-width:600px){.rl{width:100%}}
 .tog{display:flex;flex-wrap:wrap;gap:8px}.tog button{font:400 14px/1.2 Inter,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:0;border-radius:2px;padding:0 12px;min-height:44px;cursor:pointer}.tog button[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--ink)}
 .legend i.rp{display:inline-flex;border:0;width:auto}.legend i.rp b{width:12px;height:14px;display:block;border:.5px solid var(--rule);border-left-width:0}.legend i.rp b:first-child{border-left-width:.5px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:14px;color:var(--mute)}
@@ -109,15 +112,15 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
     <div>
       <div class="fig" id="fig"><canvas id="bm" aria-hidden="true"></canvas><canvas id="cv" role="img" aria-label="Plan of the chosen square showing existing habitat and the best places for new habitat"></canvas><svg id="ov"></svg><div class="attr" id="attr"></div><div class="load" id="load">Loading the first example…</div></div>
       <div class="under">
-        <div class="seg" id="view" role="group" aria-label="Map view"><button data-v="opp" aria-pressed="true">Opportunities</button><button data-v="now">Networks now</button><button data-v="after">Networks after</button><button data-v="cover">Land cover</button></div>
-        <div class="seg" id="base" role="group" aria-label="Basemap"><button data-v="off">No basemap</button><button data-v="streets" aria-pressed="true">Streets</button><button data-v="aerial">Aerial</button></div>
-        <label class="fade" id="fadeL">Basemap strength <input type="range" id="fade" min="15" max="100" value="55" aria-label="Basemap strength"></label>
-        <div class="tog" id="lay" role="group" aria-label="Map layers"><button data-v="des" aria-pressed="true">Designated sites</button><button data-v="aw" aria-pressed="true">Ancient woodland</button><button data-v="fz" aria-pressed="false">Flood zones</button></div>
+        <div class="row"><span class="rl">Show</span><div class="seg" id="view" role="group" aria-label="Map view"><button data-v="opp" aria-pressed="true">Opportunities</button><button data-v="now">Networks now</button><button data-v="after">Networks after</button><button data-v="cover">Habitats</button></div></div>
+        <div class="row"><span class="rl">Ground</span><div class="seg" id="ground" role="group" aria-label="Ground layer"><button data-v="cover" aria-pressed="true">Land cover</button><button data-v="alc">Land grade</button><button data-v="peat">Peaty soils</button><button data-v="rock">Bedrock</button><button data-v="sup">Superficial</button></div></div>
+        <div class="row"><span class="rl">Basemap</span><div class="seg" id="base" role="group" aria-label="Basemap"><button data-v="off">None</button><button data-v="streets" aria-pressed="true">Streets</button><button data-v="aerial">Aerial</button></div><label class="fade" id="fadeL">Strength <input type="range" id="fade" min="15" max="100" value="55" aria-label="Basemap strength"></label></div>
+        <div class="row"><span class="rl">Overlays</span><div class="tog" id="lay" role="group" aria-label="Map layers"><button data-v="des" aria-pressed="true">Designated sites</button><button data-v="cond" aria-pressed="false">SSSI condition</button><button data-v="aw" aria-pressed="true">Ancient woodland</button><button data-v="fz" aria-pressed="false">Flood zones</button><button data-v="sp" aria-pressed="false">Priority species</button></div></div>
       </div>
       <div class="legend" id="legend"></div>
       <p class="info" id="info">Tap or hover on the plan to read a cell.</p>
     </div>
-    <aside class="panel" id="panel" aria-live="polite"></aside>
+    <div class="side"><aside class="panel" id="panel" aria-live="polite"></aside><aside class="panel" id="spp" aria-live="polite"></aside></div>
   </div>
 </div></main>
 
@@ -163,15 +166,21 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
     <div><h3>4. Find the cheapest joins</h3><p>Where two networks’ cost zones meet, the engine traces the least-cost route between them, then picks routes greedily: the cheapest ones that join the most habitat. Lawton’s “more, bigger, better and joined” becomes two scores: corridors (joined) and buffers round patches (bigger).</p></div>
     <div><h3>5. Spend the land budget</h3><p>Only land where new habitat makes sense can score: farmland, improved grass, bracken or scrub, never existing priority habitat or SSSIs. The best cells up to the budget become sites, lettered by value.</p></div>
     <div><h3>6. Measure the difference</h3><p>The new sites are added as habitat and the whole model runs again, so the before and after figures are measured, not guessed. The brief is then written from those numbers.</p></div>
+    <div><h3>7. Read the ground, condition and species</h3><p>Version 2 adds layers that shape the design rather than the route: provisional land grade, peaty soils, bedrock and superficial geology, SSSI unit condition, and records of Section 41 priority species. They feed the brief: each site gets a ground note, the worst-condition SSSI units come first, and the species to design for are listed by site.</p></div>
+    <div><h3>8. What version 1 did</h3><p>The first version, still live, mapped land cover and the network alone. Comparing the two shows how much a brief gains from soils, condition and species. <a href="https://ollicle81.github.io/nature-recovery-engine/">Open version 1</a>.</p></div>
   </div>
   <h3 style="font-size:19px;margin:30px 0 8px">Read it as a first look, not a plan</h3>
-  <p>Living England is modelled from satellite images and will be wrong in places. The model has no soils, ownership, heritage, access or species records. Use it to frame a conversation, a Local Nature Recovery Strategy workshop or a site visit, then check everything on the ground.</p>
+  <p>Living England is modelled from satellite images and will be wrong in places. Geology is at 1:625 000 scale, the land grade map is provisional and coarse, and species records show where people have looked as much as where species live: no record is not an absence. The model has no ownership, heritage or access data. Use it to frame a conversation, a Local Nature Recovery Strategy workshop or a site visit, then check everything on the ground.</p>
   <h3 style="font-size:19px;margin:24px 0 8px">Data and sources</h3>
   <ul class="src">
     <li><a href="https://environment.data.gov.uk/dataset/042f14b2-3076-420d-b604-9657c0398fae">Living England 2022–23</a>, Natural England</li>
     <li><a href="https://environment.data.gov.uk/dataset/92b43165-0dd0-4e69-a712-1e49bb5aa0d0">Priority Habitats Inventory (England)</a>, Natural England</li>
     <li>Sites of Special Scientific Interest, National and Local Nature Reserves, Ancient Woodland Inventory, Natural England</li>
     <li>Flood Map for Planning, flood zones 2 and 3, Environment Agency</li>
+    <li>Provisional Agricultural Land Classification, Peaty Soils Location and SSSI unit condition, Natural England. Peaty Soils Location is derived from the National Soil Map © Cranfield University and is published under the Non-Commercial Government Licence.</li>
+    <li>Bedrock and superficial geology: BGS Geology 625k © UKRI, British Geological Survey, Open Government Licence</li>
+    <li>Species records: <a href="https://www.gbif.org">GBIF.org</a>, occurrence search API, records since 2000 from many publishers, each under its own licence (CC0, CC BY or CC BY-NC)</li>
+    <li>Priority species: list of species of principal importance in England under Section 41 of the NERC Act 2006, Defra and Natural England</li>
     <li>Place search: <a href="https://postcodes.io">postcodes.io</a>, using Ordnance Survey and ONS open data</li>
     <li>Lawton, J. H. et al. (2010) Making Space for Nature: a review of England’s wildlife sites and ecological network. Report to Defra.</li>
     <li>Contains Natural England and Environment Agency data © Crown copyright and database right 2026, used under the Open Government Licence v3.0. Contains Ordnance Survey data © Crown copyright and database right 2026.</li>
@@ -190,11 +199,11 @@ const PRESETS = [
   { id: 'wareham', name: 'Wareham heaths, Dorset' },
   { id: 'lewes', name: 'South Downs at Lewes' }
 ];
-const S = { base: 'streets', lay: { des: true, aw: true, fz: false }, geo: null, g: null, d: null, focus: 'wood', pct: 3, view: 'opp', size: 6000, place: '', preset: null, res: null, live: null, busy: false, ref: '' };
+const S = { base: 'streets', ground: 'cover', cx: {}, sp: null, s41: null, spSel: 0, lay: { des: true, aw: true, fz: false, cond: false, sp: false }, geo: null, g: null, d: null, focus: 'wood', pct: 3, view: 'opp', size: 6000, place: '', preset: null, res: null, live: null, busy: false, ref: '' };
 const fmtHa = v => v >= 10 ? Math.round(v).toLocaleString('en-GB') : v.toFixed(1);
 const pctS = v => Math.round(v * 100) + '%';
 
-/* ---- Brand colour ramp: Mallard Green, Potters Pink and Inca Orange, in tints and blends ---- */
+/* ---- Colour: the three brand colours plus a natural range of field colours, in tints ---- */
 const BR = { MG: '#2D3D39', PP: '#DFCECB', IO: '#CD8161', W: '#ffffff', WA: '#8FBBC8' };
 const GROUND = '#1b2522', DARKMAP = { '#2D3D39': '#A9BDB6', '#DFCECB': '#CDB8B3', '#ffffff': GROUND, '#8FBBC8': '#7FAAB8' };
 function dark() { const t = document.documentElement.dataset.theme; return t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches); }
@@ -208,19 +217,35 @@ function tone(parts, k) {
   for (const [h, w] of parts) { if (h === BR.W) continue; q.push([DARKMAP[h] || h, w * k]); used += w * k; }
   q.push([GROUND, Math.max(0.0001, 1 - used)]); return mixc(q);
 }
+// v2 natural range: field colours at full strength, used as tints. Brand colours keep their jobs:
+// Mallard Green for ink and the chosen habitat, Potters Pink for built land and panels, Inca Orange for new habitat only
+const NAT = {
+  oak: '#4E6B4A', pine: '#3D5C55', sage: '#7F9670', meadow: '#A3AE6A', pasture: '#AFBF8C', straw: '#D2B97C', bracken: '#B08A55',
+  heather: '#8E6E88', peat: '#6E5847', reed: '#5F8C84', water: '#5F93A6', stone: '#A39B90', sand: '#CDB07A', lichen: '#86978D',
+  clay: '#9C8C73', slate: '#7B8196', chalk: '#BFC6AE', rose: '#A87672', ochre: '#C99A55', taupe: '#A68F7B', olive: '#8A8A3F',
+  amber: '#C9A24E', rust: '#AE6440', oxblood: '#7E3036', char: '#3F3F3D', grey: '#8E8E8A', limey: '#8FA7A4', alluv: '#D3C27E', till: '#A08C70'
+};
 function pal() {
-  const { MG, PP, IO, W, WA } = BR, d = dark(), T = (p, k) => tone(p, k == null ? .55 : k);
+  const { MG, PP, IO, W } = BR, d = dark(), T = (p, k) => tone(p, k == null ? .55 : k), N = (h, t, k) => T([[h, t], [W, 1 - t]], k == null ? .9 : k);
   return {
-    // 15 land covers: greens for trees and grass, pinks for open and built land, blue-grey for water
-    lc: [[[W, 1]], [[MG, .46], [W, .54]], [[MG, .57], [W, .43]], [[MG, .34], [W, .66]], [[MG, .25], [PP, .04], [W, .71]], [[MG, .13], [W, .87]], [[PP, .20], [MG, .02], [W, .78]],
-      [[PP, .45], [MG, .12], [W, .43]], [[PP, .50], [MG, .24], [W, .26]], [[PP, .34], [MG, .34], [W, .32]], [[MG, .22], [WA, .24], [W, .54]], [[WA, .62], [W, .38]],
-      [[PP, .30], [W, .70]], [[PP, .62], [MG, .06], [W, .32]], [[PP, .28], [MG, .08], [W, .64]]].map(p => T(p, .36)),
+    // 15 land covers, each from a field colour
+    lc: [N(NAT.stone, .12), N(NAT.oak, .44), N(NAT.pine, .48), N(NAT.sage, .40), N(NAT.meadow, .40), N(NAT.pasture, .26), N(NAT.straw, .30), N(NAT.bracken, .36),
+      N(NAT.heather, .38), N(NAT.peat, .34), N(NAT.reed, .36), N(NAT.water, .48), N(NAT.stone, .30), T([[PP, .62], [MG, .04], [W, .34]], .5), N(NAT.sand, .38)],
     // priority habitat groups other than the chosen one
-    grp: [null, [[MG, .80], [W, .20]], [[MG, .42], [PP, .22], [W, .36]], [[MG, .30], [WA, .40], [W, .30]], [[PP, .58], [MG, .36], [W, .06]], [[PP, .70], [MG, .16], [W, .14]], [[MG, .56], [W, .44]]].map(p => p && T(p, .85)),
+    grp: [null, N(NAT.oak, .86, 1), N('#8C9550', .82, 1), N(NAT.reed, .86, 1), N(NAT.heather, .86, 1), N(NAT.sand, .9, 1), N(NAT.lichen, .86, 1)],
     core: d ? hex('#EFE7E5') : hex(MG),
     z: [[[IO, .15], [W, .85]], [[IO, .30], [W, .70]], [[IO, .52], [W, .48]]].map(p => T(p, 1)), pick: hex(IO),
-    net: d ? hex('#EFE7E5') : hex(MG), netz: T([[MG, .27], [W, .73]], 1), oth: T([[PP, .55], [MG, .45]], 1), othz: T([[PP, .55], [W, .45]], .6),
-    wood: T([[MG, .55], [W, .45]], 1), water: T([[WA, .75], [MG, .20], [W, .05]], 1), fz: T([[WA, .85], [MG, .25]], 1), bg: d ? hex(GROUND) : hex(W), ink: d ? hex('#EFE7E5') : hex(MG), mute: T([[MG, .70], [W, .30]], 1), aw: d ? hex(GROUND) : hex(W)
+    net: d ? hex('#EFE7E5') : hex(MG), netz: T([[MG, .27], [W, .73]], 1), oth: N(NAT.heather, .85, 1), othz: N(NAT.heather, .32, .7),
+    wood: N(NAT.oak, .62, 1), water: N(NAT.water, .8, 1), fz: N(NAT.water, .95, 1), bg: d ? hex(GROUND) : hex(W), ink: d ? hex('#EFE7E5') : hex(MG), mute: T([[MG, .70], [W, .30]], 1), aw: d ? hex(GROUND) : hex(W),
+    ctx: (N => ({
+      alc: [null, N('#5D7A45', .82), N('#8DA35B', .70), N(NAT.meadow, .56), N(NAT.straw, .52), N(NAT.taupe, .42), N(NAT.stone, .28), T([[PP, .62], [MG, .04], [W, .34]], .5)],
+      peat: [null, N(NAT.peat, .80), N(NAT.peat, .50), N(NAT.heather, .38)],
+      rock: [null, N(NAT.ochre, .55), N(NAT.taupe, .55), N(NAT.slate, .48), N(NAT.clay, .46), N(NAT.limey, .52), N(NAT.chalk, .55), N(NAT.rose, .55), N('#8E7FA3', .5), N(NAT.stone, .32), N(NAT.sand, .62)],
+      sup: [null, N(NAT.till, .52), N(NAT.alluv, .50), N(NAT.ochre, .58), N(NAT.peat, .75), N(NAT.taupe, .38), N(NAT.sand, .55), N(NAT.limey, .5), N(NAT.stone, .3)]
+    }))((h, t) => N(h, t, d ? .62 : .9)),
+    cond: [null, hex('#4E7A57'), hex(NAT.amber), hex(NAT.rust), hex(NAT.oxblood), hex(NAT.char), hex(NAT.grey)].map(c => c && (d ? mix(c, hex('#ffffff'), .25) : c)),
+    sp: Object.fromEntries([['Plants', '#4E7A57'], ['Fungi and lichens', '#8C6E5A'], ['Birds', '#4F6E8C'], ['Mammals', '#6E5847'], ['Amphibians', '#5E8F86'], ['Reptiles', NAT.olive],
+      ['Fish', '#4A87A0'], ['Insects', '#B08A35'], ['Molluscs', NAT.heather], ['Other invertebrates', NAT.slate], ['Other', NAT.grey]].map(([k, h]) => [k, d ? mix(hex(h), hex('#ffffff'), .3) : hex(h)]))
   };
 }
 function mix(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
@@ -238,6 +263,17 @@ function setGeo(vec) {
   const g = S.g, N = g.W * g.H, f = bit => { const m = new Uint8Array(N); for (let i = 0; i < N; i++) m[i] = S.d.flags[i] & bit ? 1 : 0; return m; };
   S.dm = { des: maskPath(f(NRE.F.SSSI | NRE.F.NNR | NRE.F.LNR)), aw: maskPath(f(NRE.F.AW)), fz2: maskPath(f(NRE.F.FZ2)), fz3: maskPath(f(NRE.F.FZ3)) };
   drawBase();
+}
+// v2 context layers: Path2D per polygon plus a per-cell lookup
+function setCtx(key, v) {
+  const dec = NRE.decodeLayer(v);
+  S.cx[key] = { names: v.names, items: dec.map(o => ({ c: o.c, n: o.n, path: ringsPath(o.rings, 1) })), lk: NRE.lookup(S.g, dec), cov: new Map() };
+  const lk = S.cx[key].lk.c; for (let i = 0; i < lk.length; i++) if (lk[i]) S.cx[key].cov.set(lk[i], (S.cx[key].cov.get(lk[i]) || 0) + 1);
+}
+function hatch(col, u) {
+  const t = document.createElement('canvas'); t.width = t.height = 16; const x = t.getContext('2d');
+  x.strokeStyle = col; x.lineWidth = 2.2; x.beginPath(); for (const o of [-16, 0, 16]) { x.moveTo(o, 16); x.lineTo(o + 16, 0); } x.stroke();
+  return t;
 }
 // Light blur then trace at 0.5: soft, sub-cell edges from a binary mask
 function blurf(a, W, H) {
@@ -286,13 +322,21 @@ function drawMap() {
   cx.setTransform(s, 0, 0, s, 0, 0); cx.lineJoin = 'round'; cx.lineCap = 'round';
   const u = d * px; // one css pixel, in metres
   const onMap = S.base !== 'off', A = onMap ? .78 : 1;
+  const GL = S.ground !== 'cover' ? S.cx[S.ground] : null;
   if (!onMap) {
-  cx.fillStyle = css(fade(P.lc[5])); cx.fillRect(0, 0, g.size, g.size);
-  // land cover
-  const lc = P.lc.map(c => css(fade(c))); let last = -1; cx.lineWidth = 0.9 * px;
+  const fl = GL ? c => mix(fade(c), P.bg, .62) : fade;
+  cx.fillStyle = css(fl(P.lc[5])); cx.fillRect(0, 0, g.size, g.size);
+  // land cover, faded back when a ground layer is on top
+  const lc = P.lc.map(c => css(fl(c))); let last = -1; cx.lineWidth = 0.9 * px;
   for (const o of S.geo.le) { if (o.c !== last) { last = o.c; cx.fillStyle = cx.strokeStyle = lc[o.c]; } cx.fill(o.path, 'evenodd'); cx.stroke(o.path); }
   }
-  if (!netView && !onMap) { // soft edges on trees and water
+  if (GL) { // ground: land grade, peat, bedrock or superficial deposits
+    const cols = P.ctx[S.ground]; cx.globalAlpha = onMap ? .58 : 1;
+    for (const o of GL.items) { cx.fillStyle = css(fade(cols[o.c])); cx.fill(o.path, 'evenodd'); }
+    cx.lineWidth = 0.9 * u; for (const o of GL.items) { cx.strokeStyle = css(fade(mix(cols[o.c], P.ink, .28))); cx.stroke(o.path); }
+    cx.globalAlpha = 1;
+  }
+  if (!netView && !onMap && !GL) { // soft edges on trees and water
     cx.lineWidth = 0.8 * u;
     for (const [cs, col] of [[[1, 2], P.wood], [[11], P.water]]) { cx.strokeStyle = css(col); for (const o of S.geo.le) if (cs.includes(o.c)) cx.stroke(o.path); }
   }
@@ -324,6 +368,25 @@ function drawMap() {
     cx.fillStyle = pt; cx.fill(S.dm.aw, 'evenodd');
   }
   if (S.lay.des) haloStroke(cx, S.dm.des, css(P.bg), css(P.ink), [], 1.3, u);
+  if (S.lay.cond && S.cx.cond) {
+    const pats = {};
+    for (const o of S.cx.cond.items) {
+      const col = css(P.cond[o.c]); if (!pats[o.c]) { const pt = cx.createPattern(hatch(col), 'repeat'); pt.setTransform(new DOMMatrix().scale(u * 9 / 16)); pats[o.c] = pt; }
+      cx.globalAlpha = .55; cx.fillStyle = pats[o.c]; cx.fill(o.path, 'evenodd'); cx.globalAlpha = 1;
+    }
+    for (const o of S.cx.cond.items) haloStroke(cx, o.path, css(P.bg), css(P.cond[o.c]), [], 1.7, u);
+  }
+  if (S.lay.sp && S.sp && S.sp.pts) {
+    const sel = S.spSel, bg = css(P.bg);
+    for (const pass of [0, 1]) for (const q of S.sp.pts) {
+      const sp = S.s41 && S.s41.get(q.k); if (!sp) continue; const on = !sel || sel === q.k; if ((pass === 1) !== (on && !!sel)) continue;
+      const col = css(P.sp[sp.g] || P.sp.Other), rr = (sel === q.k ? 4.6 : 3.4) * u;
+      cx.globalAlpha = on ? 1 : .18; cx.beginPath(); cx.arc(q.x, q.y, rr, 0, 6.2832);
+      if (q.u > 250 || q.u < 0) { cx.lineWidth = 2.6 * u; cx.strokeStyle = bg; cx.stroke(); cx.lineWidth = 1.4 * u; cx.strokeStyle = col; cx.stroke(); }
+      else { cx.fillStyle = col; cx.fill(); cx.lineWidth = 1 * u; cx.strokeStyle = bg; cx.stroke(); }
+    }
+    cx.globalAlpha = 1;
+  }
   drawOverlay(W);
 }
 function drawOverlay(W) {
@@ -399,6 +462,10 @@ function legend() {
   if (S.lay.des) it.push([line('var(--ink)', '', 1.8), 'Designated site boundary (solid line)']);
   if (S.lay.aw) it.push([`<svg width="22" height="8" aria-hidden="true"><rect width="22" height="8" fill="${css(P.core)}"/>${[3, 9, 15].map(x => `<circle cx="${x}" cy="4" r="1.3" fill="${css(P.aw)}"/>`).join('')}</svg>`, 'Ancient woodland']);
   if (S.lay.fz) it.push([line(css(P.fz), '', 1.6) + line(css(P.fz), '5 4', 1.4), 'Flood zones 3 and 2']);
+  const GL = S.ground !== 'cover' && S.cx[S.ground];
+  if (GL) { const C = NRE.CTX[S.ground]; it.push(...[...GL.cov.keys()].sort((a, b) => a - b).map(c => [one(P.ctx[S.ground][c]), C.title + ': ' + C.classes[c]])); }
+  if (S.lay.cond && S.cx.cond) { const C = NRE.CTX.cond; it.push(...[...new Set(S.cx.cond.items.map(o => o.c))].sort().map(c => [`<i style="background:repeating-linear-gradient(-45deg,${css(P.cond[c])} 0 1.5px,transparent 1.5px 4px);border:1.5px solid ${css(P.cond[c])}"></i>`, 'SSSI ' + C.classes[c].toLowerCase()])); }
+  if (S.lay.sp && S.sp && S.sp.pts && S.s41) { const gs = [...new Set(S.sp.pts.map(q => (S.s41.get(q.k) || {}).g).filter(Boolean))].sort((a, b) => NRE.SPG.indexOf(a) - NRE.SPG.indexOf(b)); it.push(...gs.map(gn => [`<span class="dot" style="background:${css(P.sp[gn])}"></span>`, 'Priority ' + gn.toLowerCase()]), [`<span class="dot" style="border:1.5px solid var(--mute)"></span>`, 'Hollow: location approximate (over 250 m) or not stated']); }
   $('#legend').innerHTML = it.map(([sw, t]) => `<span>${sw}${esc(t)}</span>`).join('');
 }
 
@@ -455,7 +522,7 @@ function action(o) {
     const l = o.links[0], ends = l ? l.ends.map(i => refOf(i)) : [];
     A.why = 'Joined: closes a gap in a least-cost route' + (ends.length ? ` between habitat near ${ends[0]} and near ${ends[1]}` : '') + (l && l.barrier ? `. The route crosses about ${Math.round(l.barrier / 10) * 10} m of built-up land or water, which needs a crossing, street trees or a green bridge` : '') + '.';
   } else A.why = 'Bigger: extends existing ' + S.res.fc.name + (near ? ' at ' + near : '') + ', which cuts edge effects and holds more species.';
-  A.near = near;
+  A.near = near; const gn = groundNote(o); if (gn) A.how += ' ' + gn;
   return A;
 }
 function refOf(i) { const g = S.g; return NRE.gridRef(g.x0 + (i % g.W + .5) * g.cell, g.y1 - (((i / g.W) | 0) + .5) * g.cell, 6); }
@@ -466,7 +533,7 @@ const PRINCIPLES = {
   wet: ['Start with water: where it sits, where it can be held, and who else depends on it.', 'Work with the floodplain; new wetland can store flood water as well as wildlife.', 'Make a mosaic of open water, reedbed, fen and wet grassland rather than one type.', 'Check archaeology early: wet ground keeps buried remains, and drainage changes can harm them.'],
   heath: ['Restore before you create: plantations on old heath come back best.', 'Heath needs poor, acid soils: test pH and nutrients before any re-creation.', 'Plan grazing from the start; without it, heath turns to scrub and woodland.', 'Keep open sand and bare ground for invertebrates and reptiles.']
 };
-const CHECKS = ['Ownership and the landowner’s interest, including farm schemes already in place', 'Local Nature Recovery Strategy maps and measures for the area', 'Species and habitat records from the local environmental records centre', 'Historic environment record and any scheduled monuments', 'Soils, drainage and services (pipes, cables, overhead lines)', 'Public rights of way and access', 'A baseline habitat survey and the statutory biodiversity metric if Biodiversity Net Gain applies'];
+const CHECKS = ['Ownership and the landowner’s interest, including farm schemes already in place', 'Local Nature Recovery Strategy maps and measures for the area', 'Species and habitat records from the local environmental records centre', 'Historic environment record and any scheduled monuments', 'Soils on the ground: the land grade, peat and geology here are national-scale and provisional', 'Drainage and services (pipes, cables, overhead lines)', 'Public rights of way and access', 'A baseline habitat survey and the statutory biodiversity metric if Biodiversity Net Gain applies'];
 
 function brief() {
   const r = S.res, b = r.before, a = r.after, nm = r.fc.name, today = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -478,23 +545,152 @@ function brief() {
   T.push(title, `Centre ${S.ref} · ${S.g.size / 1000} km square · ${today}`, '');
   const ctx = `Land cover is ${covs.join(', ')}. ` + (b.ha >= 5 ? `There are ${fmtHa(b.ha)} ha of mapped ${nm} priority habitat in ${b.patches} patches, forming ${b.nets} separate networks; the largest holds ${pctS(b.share)} of it.` : `There is only ${fmtHa(b.ha)} ha of mapped ${nm} priority habitat, too little to model a network.`) + (des.length ? ` Designated sites: ${des.join('; ')}.` : '') + (r.awHa >= 1 ? ` Ancient woodland: ${fmtHa(r.awHa)} ha.` : '') + (r.fzHa >= 1 ? ` Flood zones 2 and 3 cover ${fmtHa(r.fzHa)} ha.` : '');
   H.push(`<h4>What is here now</h4><p>${esc(ctx)}</p>`); T.push('WHAT IS HERE NOW', ctx, '');
+  const gs = groundSummary(); if (gs) { H.push(`<h4>The ground</h4><p>${esc(gs)}</p>`); T.push('THE GROUND', gs, ''); }
   const aim = b.ha >= 5 ? `Use about ${fmtHa(r.newHa)} ha (${S.pct}% of the land) to make ${nm} more, bigger and better joined. Modelled outcome: ${b.nets} networks become ${a.nets}, the largest grows from ${fmtHa(b.largest)} to ${fmtHa(a.largest)} ha, and the share of habitat in it rises from ${pctS(b.share)} to ${pctS(a.share)}.` : `Create new ${nm} next to what little exists, then look wider for a network to join.`;
   H.push(`<h4>The aim</h4><p>${esc(aim)}</p>`); T.push('THE AIM', aim, '');
   if (r.sites.length) {
-    H.push(`<h4>Priority sites</h4><table class="stack"><thead><tr><th>Site</th><th>Grid ref</th><th>Area</th><th>Now</th><th>Why</th><th>What to do</th></tr></thead><tbody>` + r.sites.map(o => { const A = action(o); return `<tr><td data-l="Site">${o.letter}</td><td data-l="Grid ref" class="n">${esc(o.ref)}</td><td data-l="Area" class="n">${fmtHa(o.ha)} ha</td><td data-l="Now">${esc(NRE.LE[o.now])}</td><td data-l="Why">${esc(A.why)}</td><td data-l="What to do">${esc(A.how)}</td></tr>`; }).join('') + `</tbody></table>`);
-    T.push('PRIORITY SITES'); for (const o of r.sites) { const A = action(o); T.push(`${o.letter}. ${o.ref}, ${fmtHa(o.ha)} ha, now ${NRE.LE[o.now].toLowerCase()}. ${A.why} ${A.how}`); } T.push('');
+    H.push(`<h4>Priority sites</h4><table class="stack"><thead><tr><th>Site</th><th>Grid ref</th><th>Area</th><th>Now</th><th>Ground</th><th>Why</th><th>What to do</th></tr></thead><tbody>` + r.sites.map(o => { const A = action(o), gd = siteGround(o).text; return `<tr><td data-l="Site">${o.letter}</td><td data-l="Grid ref" class="n">${esc(o.ref)}</td><td data-l="Area" class="n">${fmtHa(o.ha)} ha</td><td data-l="Now">${esc(NRE.LE[o.now])}</td><td data-l="Ground">${esc(gd)}</td><td data-l="Why">${esc(A.why)}</td><td data-l="What to do">${esc(A.how)}</td></tr>`; }).join('') + `</tbody></table>`);
+    T.push('PRIORITY SITES'); for (const o of r.sites) { const A = action(o), gd = siteGround(o).text; T.push(`${o.letter}. ${o.ref}, ${fmtHa(o.ha)} ha, now ${NRE.LE[o.now].toLowerCase()}${gd ? ', ground ' + gd : ''}. ${A.why} ${A.how}`); } T.push('');
   }
   const better = [];
-  if (des.length) better.push(`Bring the designated sites (${des.slice(0, 3).join('; ')}) into good management; they anchor the network.`);
+  const cs = condSummary();
+  if (cs) { const C = NRE.CTX.cond.classes, parts = Object.entries(cs.c).sort((a, b) => a[0] - b[0]).map(([c, n]) => `${n} ${C[c].toLowerCase()}`); better.push(`SSSI condition: of ${cs.n} assessed units here, ${parts.join(', ')}.` + (cs.bad.length ? ` Start with the units not improving: ${cs.bad.slice(0, 3).join('; ')}.` : '')); }
+  else if (des.length) better.push(`Bring the designated sites (${des.slice(0, 3).join('; ')}) into good management; they anchor the network.`);
   if (S.focus === 'wood' && r.awHa >= 1) better.push('Check the ancient woodland for conifer plantation (PAWS) and plan its gradual return to native trees.');
   better.push(`Survey the existing ${nm} patches for condition: small, isolated ones gain most from better management.`);
   H.push(`<h4>Better: what to improve first</h4><ul>${better.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`); T.push('BETTER', ...better.map(x => '- ' + x), '');
+  if (S.sp && S.sp.pri && S.s41 && S.sp.pri.length) {
+    const top = S.sp.pri.slice().sort((a, b) => b.c - a.c), byG = {}; for (const o of top) { const t = S.s41.get(o.k); (byG[t.g] = byG[t.g] || []).push(t.v || t.n); }
+    const lines = NRE.SPG.filter(gn => byG[gn]).map(gn => `${gn}: ${byG[gn].slice(0, 6).join(', ')}${byG[gn].length > 6 ? ` and ${byG[gn].length - 6} more` : ''}`);
+    const near = r.sites.map(o => [o.letter, nearSpecies(o, 500).slice(0, 4)]).filter(x => x[1].length).map(([l, a]) => `Near site ${l}: ${a.join(', ')}`);
+    const intro = `${top.length} priority species have been recorded in the square since 2000. Design the new habitat with them in mind, and ask the records centre for the full picture.`;
+    H.push(`<h4>Species to design for</h4><p>${esc(intro)}</p><ul>${lines.concat(near).map(x => `<li>${esc(x)}</li>`).join('')}</ul>`); T.push('SPECIES TO DESIGN FOR', intro, ...lines.concat(near).map(x => '- ' + x), '');
+  }
   H.push(`<h4>Design principles</h4><ul>${PRINCIPLES[S.focus].map(x => `<li>${esc(x)}</li>`).join('')}</ul>`); T.push('DESIGN PRINCIPLES', ...PRINCIPLES[S.focus].map(x => '- ' + x), '');
   H.push(`<h4>Check before drawing a line</h4><ul>${CHECKS.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`); T.push('CHECK BEFORE DRAWING A LINE', ...CHECKS.map(x => '- ' + x), '');
-  const cav = 'Generated by the Nature Recovery Opportunity Engine from Natural England and Environment Agency open data. A modelled first look for discussion, not a survey or a plan.';
+  const cav = 'Generated by the Nature Recovery Opportunity Engine from Natural England, Environment Agency, British Geological Survey and GBIF open data. A modelled first look for discussion, not a survey or a plan.';
   H.push(`<p class="cap" style="margin-top:20px">${esc(cav)}</p>`); T.push(cav);
   $('#sheet').innerHTML = H.join(''); S.text = T.join('\n');
 }
+
+/* ---- Ground, condition and species (v2) ---- */
+function ctxShare(k) { const L = S.cx[k]; if (!L) return []; const N = S.g.W * S.g.H; return [...L.cov].sort((a, b) => b[1] - a[1]).map(([c, n]) => [c, n / N]); }
+function ctxNames(k, top) { const L = S.cx[k]; if (!L) return []; const m = new Map(); for (let i = 0; i < L.lk.n.length; i++) if (L.lk.n[i]) m.set(L.lk.n[i], (m.get(L.lk.n[i]) || 0) + 1); return [...m].sort((a, b) => b[1] - a[1]).slice(0, top).map(([n, c]) => [L.names[n], c / L.lk.n.length]); }
+function groundAt(i) { const o = {}; for (const k of ['alc', 'peat', 'rock', 'sup']) { const L = S.cx[k]; if (L && L.lk.c[i]) o[k] = L.lk.c[i]; } return o; }
+function groundSummary() {
+  const t = [], C = NRE.CTX, short = c => C.alc.classes[c].split(',')[0];
+  const a = ctxShare('alc').filter(x => x[1] >= .08).slice(0, 3); if (a.length) t.push('Provisional land grade is ' + a.map(([c, v]) => `${short(c).toLowerCase()} ${pctS(v)}`).join(', ') + '.');
+  const pe = ctxShare('peat'); if (pe.length) t.push('Peaty soils are mapped under ' + pctS(pe.reduce((s, x) => s + x[1], 0)) + ' of the square (' + pe.map(([c]) => C.peat.classes[c].toLowerCase()).join(', ') + ').');
+  const r = ctxNames('rock', 2); if (r.length) t.push('Bedrock: ' + r.map(([n]) => n).join('; ') + '.');
+  const sp = ctxShare('sup').filter(x => x[1] >= .05).slice(0, 3); if (sp.length) t.push('Superficial deposits: ' + sp.map(([c, v]) => `${C.sup.classes[c].toLowerCase()} ${pctS(v)}`).join(', ') + '.');
+  return t.join(' ');
+}
+function siteGround(o) {
+  const G = groundAt(Math.min(S.g.H - 1, Math.round(o.cy)) * S.g.W + Math.min(S.g.W - 1, Math.round(o.cx))), C = NRE.CTX, b = [];
+  if (G.alc) b.push(C.alc.classes[G.alc].split(',')[0]); if (G.peat) b.push(C.peat.classes[G.peat].toLowerCase());
+  if (G.sup) b.push(C.sup.classes[G.sup].toLowerCase()); else if (G.rock) b.push(C.rock.classes[G.rock].toLowerCase());
+  return { G, text: b.join(', ') };
+}
+function groundNote(o) {
+  const { G } = siteGround(o), f = S.focus, n = [], rk = G.rock, su = G.sup;
+  if (G.peat === 1 || G.peat === 2) n.push(f === 'wood' ? 'Peaty soil is mapped here: do not plant trees on deep peat; re-wetting for bog or wet heath may be the better outcome.' : 'Peaty soil is mapped here, which suits re-wetting.');
+  if (f === 'wood' && (G.alc === 1 || G.alc === 2)) n.push(`This is provisionally ${NRE.CTX.alc.classes[G.alc].split(',')[0]}, best and most versatile farmland, so expect it to be contested; check the grade on site.`);
+  if (f === 'heath') { if (rk === 1 || rk === 10 || su === 3 || su === 6) n.push('Sandstone or sandy deposits underneath suit acid heath.'); else if (rk === 5 || rk === 6) n.push('Chalk or limestone underneath means lime-rich soils: chalk heath or calcareous grassland is more likely than acid heath.'); }
+  if (f === 'grass') { if (rk === 5 || rk === 6) n.push('Chalk or limestone underneath favours species-rich calcareous grassland.'); else if (su === 2) n.push('Alluvium suggests floodplain meadow.'); }
+  if (f === 'wet') { if (su === 2 || su === 4 || su === 7) n.push('Alluvium, peat or clays underneath are a good sign for holding water.'); else if (su === 3) n.push('Free-draining sand and gravel underneath: water may be hard to hold.'); }
+  return n.join(' ');
+}
+function condSummary() {
+  const L = S.cx.cond; if (!L || !L.items.length) return null;
+  const by = new Map(); for (const o of L.items) { const k = o.n || o.c + ':' + Math.random(); if (!by.has(k)) by.set(k, o); }
+  const units = [...by.values()], c = {}; for (const o of units) c[o.c] = (c[o.c] || 0) + 1;
+  const bad = units.filter(o => o.c === 3 || o.c === 4).map(o => L.names[o.n]).filter(Boolean);
+  return { n: units.length, c, bad };
+}
+async function loadS41() { try { const r = await fetch('s41.json'); if (r.ok) { const a = await r.json(); S.s41 = new Map(a.map(o => [o.k, o])); } } catch {} }
+function spGroups(sp) {
+  const kd = new Map(sp.kd), cl = new Map(sp.cls), ph = new Map(sp.ph), n = (m, ...ks) => ks.reduce((a, k) => a + (m.get(k) || 0), 0), g = {};
+  g.Plants = n(kd, 6); g['Fungi and lichens'] = n(kd, 5); g.Birds = n(cl, 212); g.Mammals = n(cl, 359); g.Amphibians = n(cl, 131); g.Reptiles = n(cl, 358, 11592253, 11418114);
+  g.Fish = n(cl, 204, 238, 121); g.Insects = n(cl, 216); g.Molluscs = n(ph, 52);
+  g['Other invertebrates'] = Math.max(0, n(kd, 1) - ['Birds', 'Mammals', 'Amphibians', 'Reptiles', 'Fish', 'Insects', 'Molluscs'].reduce((a, k) => a + g[k], 0));
+  return g;
+}
+function setSp(sp) {
+  const pts = (sp.pts || []).map(q => Array.isArray(q) ? { k: q[0], x: q[1], y: q[2], yr: q[3], u: q[4] } : q), last = new Map(), mapped = new Map();
+  for (const q of pts) { last.set(q.k, Math.max(last.get(q.k) || 0, q.yr)); mapped.set(q.k, (mapped.get(q.k) || 0) + 1); }
+  S.sp = { failed: sp.failed || 0, total: sp.total, nsp: sp.nsp, groups: spGroups(sp), pts, pri: (sp.pri || []).map(([k, c]) => ({ k, c, last: last.get(k) || 0, mapped: mapped.get(k) || 0 })).filter(o => !S.s41 || S.s41.has(o.k)) };
+  S.spSel = 0; spPanel(); if (S.res) { drawMap(); legend(); brief(); }
+}
+async function liveSpecies(g) {
+  const tok = S.spTok = {}; S.sp = { loading: true }; spPanel();
+  try {
+    const keys = new Map(); let off = 0, first = null, sk;
+    do {
+      const d = await (await fetch(NRE.gbifFacetUrl(g, off))).json(); if (tok !== S.spTok) return;
+      const f = Object.fromEntries((d.facets || []).map(x => [x.field, x.counts])); sk = f.SPECIES_KEY || [];
+      for (const c of sk) keys.set(+c.name, c.count);
+      if (!first) first = { total: d.count, cls: (f.CLASS_KEY || []).map(c => [+c.name, c.count]), kd: (f.KINGDOM_KEY || []).map(c => [+c.name, c.count]), ph: (f.PHYLUM_KEY || []).map(c => [+c.name, c.count]) };
+      off += 1000;
+    } while (sk.length === 1000 && off < 10000);
+    first.nsp = keys.size; first.pri = []; first.pts = [];
+    if (S.s41) {
+      const pri = [...keys].filter(([k]) => S.s41.has(k)); first.pri = pri;
+      // pack species into requests of up to about 280 records (common ones get their own, capped at 300), then fetch three at a time
+      const batches = []; let cur = [], sum = 0;
+      for (const [k, c] of pri.slice().sort((a, b) => a[1] - b[1])) { if (c >= 280) { batches.push([k]); continue; } if (sum + c > 280 && cur.length) { batches.push(cur); cur = []; sum = 0; } cur.push(k); sum += c; }
+      if (cur.length) batches.push(cur);
+      const getJ = async url => { for (let t = 0; t < 5; t++) { const r = await fetch(url); if (r.status === 429 || r.status >= 500) { await new Promise(z => setTimeout(z, 800 * (t + 1) + Math.random() * 400)); continue; } if (!r.ok) throw new Error(r.status); return r.json(); } throw new Error('busy'); };
+      let ix = 0, done = 0, failed = 0; const prog = () => { S.sp = { loading: true, msg: `Found ${pri.length} priority species among ${keys.size.toLocaleString('en-GB')}. Mapping their records: ${Math.round(done / batches.length * 100)}%…` }; spPanel(); }; prog();
+      await Promise.all(Array.from({ length: 3 }, async () => { while (ix < batches.length) { const ks = batches[ix++]; if (tok !== S.spTok) return;
+        try { let o = 0, j; do { j = await getJ(NRE.gbifPointsUrl(g, ks, o)); first.pts.push(...NRE.spPoints(g, j.results || [])); o += 300; } while (!j.endOfRecords && ks.length > 1 && o < 600); } catch { failed++; }
+        done++; prog(); } }));
+      first.failed = failed;
+      if (tok !== S.spTok) return;
+    }
+    setSp(first);
+  } catch (e) { if (tok === S.spTok) { S.sp = { error: 'Species records could not be fetched from GBIF here. They load on the hosted copy.' }; spPanel(); } }
+}
+function spPanel() {
+  const el = $('#spp'), sp = S.sp; el.hidden = !sp; if (!sp) return;
+  if (sp.loading) { el.innerHTML = `<p class="lab">Species</p><p class="cap">${esc(sp.msg || 'Fetching species records from GBIF…')}</p>`; return; }
+  if (sp.error) { el.innerHTML = `<p class="lab">Species</p><p class="cap">${esc(sp.error)}</p>`; return; }
+  const P = pal(), gs = Object.entries(sp.groups).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]), mx = gs.length ? gs[0][1] : 1, f = v => v.toLocaleString('en-GB');
+  let h = `<p class="lab">Species recorded here since 2000</p><div class="big">${f(sp.nsp)} <span>species</span></div><p class="sub">from ${f(sp.total)} records shared through GBIF by recording schemes, records centres and iNaturalist.</p>`;
+  h += gs.map(([k, v]) => `<div class="gb"><span>${esc(k)}</span><b style="width:${Math.max(2, v / mx * 100).toFixed(1)}%;background:${css(P.sp[k])}"></b><em>${f(v)}</em></div>`).join('') + '<p class="cap" style="margin:4px 0 0">Records by group.</p>';
+  h += '<div style="border-top:.5px solid var(--ink);margin-top:14px;padding-top:10px">';
+  if (sp.failed) h += `<p class="cap">GBIF was busy, so records for some species may be missing. Reload the area to try again.</p>`;
+  if (!S.s41) h += '<p class="lab">Priority species</p><p class="cap">The Section 41 priority species list is not loaded in this copy.</p>';
+  else {
+    const pri = sp.pri.slice().sort((a, b) => b.c - a.c);
+    h += `<p class="lab">${pri.length} priority species</p><p class="cap">Section 41 species of principal importance in England. Tap one to find it on the map.</p><div class="spl">`;
+    for (const gn of NRE.SPG) {
+      const list = pri.filter(o => S.s41.get(o.k).g === gn); if (!list.length) continue;
+      h += `<h5><span class="dot" style="background:${css(P.sp[gn])}"></span>${esc(gn)} · ${list.length}</h5>` + list.map(o => { const t = S.s41.get(o.k); return `<button type="button" data-k="${o.k}" aria-pressed="${S.spSel === o.k}"><span style="color:var(--ink)">${esc(t.v || t.n)}${t.v ? ` <i>${esc(t.n)}</i>` : ''}</span><span>${f(o.c)} rec${o.last ? ' · ' + o.last : ''}</span></button>`; }).join('');
+    }
+    h += '</div>';
+  }
+  el.innerHTML = h + '</div>';
+}
+function nearSpecies(o, m) {
+  if (!S.sp || !S.sp.pts || !S.s41) return [];
+  const g = S.g, x = (o.cx + .5) * g.cell, y = (o.cy + .5) * g.cell, c = new Map();
+  for (const q of S.sp.pts) if (q.u >= 0 && q.u <= 250 && (q.x - x) ** 2 + (q.y - y) ** 2 <= m * m) c.set(q.k, (c.get(q.k) || 0) + 1);
+  return [...c].sort((a, b) => b[1] - a[1]).map(([k]) => { const t = S.s41.get(k); return t.v || t.n; });
+}
+async function loadBgs(k, quiet) {
+  const g = S.g; if (S.cx[k] || S.bgsBusy?.[k]) return; (S.bgsBusy = S.bgsBusy || {})[k] = true;
+  if (!quiet) status('Fetching BGS geology…');
+  try {
+    const feats = []; let off = 0, got;
+    do { const r = await fetch(NRE.ctxUrl(k, g, off, 500)); if (!r.ok) throw new Error(r.status); const j = await r.json(); got = j.features || []; feats.push(...got); off += got.length; } while (got.length === 500 && off < 5000);
+    if (S.g !== g) return;
+    setCtx(k, NRE.vecLayer(k, feats, g, 6)); if (!quiet) status('Geology from the British Geological Survey, 1:625 000 scale.');
+    if (S.res) { drawMap(); legend(); brief(); }
+  } catch (e) {
+    if (!quiet || S.ground === k) { status('The BGS geology service could not be reached from this page. It loads on the hosted copy.'); if (S.ground === k) { S.ground = 'cover'; setPressed('#ground', 'cover'); if (S.res) { drawMap(); legend(); } } }
+  } finally { S.bgsBusy[k] = false; }
+}
+function afterArea() { S.spSel = 0; loadBgs('rock', true); loadBgs('sup', true); }
 
 /* ---- Run ---- */
 function compute(keepView) {
@@ -510,9 +706,10 @@ async function loadPreset(id) {
   const p = PRESETS.find(x => x.id === id); status('Loading ' + p.name + '…');
   try {
     const j = await (await fetch('presets/' + id + '.json')).json(), g = NRE.makeGrid(j.e, j.n, j.size), M = g.W * g.H;
-    S.g = g; S.d = { cls: NRE.unpack(j.cls, M), phi: NRE.unpack(j.phi, M), flags: NRE.unpack(j.flags, M), did: NRE.unpack(j.did, M), names: j.names }; setGeo(j.vec);
+    S.g = g; S.cx = {}; S.bgsBusy = {}; S.sp = null; S.spTok = null; S.d = { cls: NRE.unpack(j.cls, M), phi: NRE.unpack(j.phi, M), flags: NRE.unpack(j.flags, M), did: NRE.unpack(j.did, M), names: j.names }; setGeo(j.vec);
+    try { const c = await (await fetch('presets/' + id + '.ctx.json')).json(); for (const k of ['alc', 'peat', 'cond', 'rock', 'sup']) if (c[k]) setCtx(k, c[k]); await S.s41p; if (c.sp) setSp(c.sp); } catch {}
     S.place = j.name; S.preset = id; S.focus = j.focus; S.size = j.size; setPressed('#focus', S.focus); setPressed('#presets', id); setPressed('#size', S.size);
-    compute(); status('Example area, saved from Natural England data in December 2026.');
+    compute(); spPanel(); afterArea(); status('Example area, saved from Natural England, Environment Agency and GBIF data in December 2026.');
   } catch (e) { status('Could not load the example: ' + e.message); }
 }
 
@@ -529,19 +726,23 @@ async function liveLoad(e, n, name) {
   const show = () => status(`Fetching Natural England data for ${name}: ${(bytes / 1048576).toFixed(1)} MB received…`);
   show();
   try {
-    await Promise.all(NRE.layerList(g).map(async l => {
+    const C = {};
+    const ctxJobs = ['alc', 'peat', 'cond'].map(async k => { let start = 0, got; const a = C[k] = [];
+      do { const r = await fetch(NRE.ctxUrl(k, g, start, 5000)); if (!r.ok) return; const j = await readJSON(r, b => { bytes += b; show(); }); got = (j.features || []).length; a.push(...(j.features || [])); start += got; } while (got === 5000); }).map(p => p.catch(() => {}));
+    await Promise.all(ctxJobs.concat(NRE.layerList(g).map(async l => {
       let start = 0, got;
       do {
         const r = await fetch(NRE.wfsUrl(l.slug, l.type, g, start, 5000)); if (!r.ok) throw new Error('data service replied ' + r.status);
         const j = await readJSON(r, b => { bytes += b; show(); });
         (L[l.key] = L[l.key] || []).push(...(j.features || [])); got = (j.features || []).length; start += got;
       } while (got === 5000);
-    }));
+    })));
     S.live = true; liveControls();
     if (!(L.le || []).length) { status(`No Living England data at ${name}. The engine covers England only.`); return; }
     status('Building the grid…'); await new Promise(r => setTimeout(r, 20));
-    S.d = NRE.rasterise(g, L); S.g = g; setGeo(NRE.vectorise(L, g)); S.place = name; S.preset = null; setPressed('#presets', '');
-    compute(); status(`Live data for ${name}, ${(bytes / 1048576).toFixed(1)} MB from Natural England and the Environment Agency.`);
+    S.d = NRE.rasterise(g, L); S.g = g; S.cx = {}; S.bgsBusy = {}; setGeo(NRE.vectorise(L, g)); S.place = name; S.preset = null; setPressed('#presets', '');
+    for (const k of ['alc', 'peat', 'cond']) setCtx(k, NRE.vecLayer(k, C[k], g));
+    compute(); afterArea(); liveSpecies(g); status(`Live data for ${name}, ${(bytes / 1048576).toFixed(1)} MB from Natural England and the Environment Agency. Geology (BGS) and species (GBIF) follow below.`);
   } catch (err) {
     if (err instanceof TypeError) { S.live = false; liveControls(); status('This copy cannot reach the Natural England data service, so it runs on the four examples. The hosted copy can map anywhere in England.'); }
     else status('Something went wrong: ' + err.message);
@@ -578,6 +779,8 @@ $('#find').addEventListener('submit', async e => {
   catch (err) { if (err instanceof TypeError) { S.live = false; liveControls(); status('This copy cannot reach the place and data services, so it runs on the four examples. The hosted copy can map anywhere in England.'); } else status('Search failed: ' + err.message); }
 });
 $('#fade').addEventListener('input', fadeBase);
+$('#ground').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !S.res) return; S.ground = b.dataset.v; setPressed('#ground', S.ground); if (NRE.CTX[S.ground]?.src === 'bgs' && !S.cx[S.ground]) { S.bgsBusy = {}; loadBgs(S.ground); } drawMap(); legend(); });
+$('#spp').addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (!b) return; const k = +b.dataset.k; S.spSel = S.spSel === k ? 0 : k; if (S.spSel) { S.lay.sp = true; syncLay(); const t = S.s41.get(k), o = S.sp.pri.find(x => x.k === k); $('#info').textContent = `${t.v || t.n}: ${o.mapped} records mapped${o.mapped < o.c ? ` of ${o.c}` : ''}${o.last ? ', latest ' + o.last : ''}.`; } spPanel(); drawMap(); legend(); if (S.spSel) $('#fig').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
 $('#base').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.base = b.dataset.v; S.anyTile = false; S.errN = 0; for (const [k, v] of tiles) if (!v.ok) tiles.delete(k); syncBase(); drawBase(); if (S.res) { drawMap(); legend(); } });
 function syncLay() { for (const b of document.querySelectorAll('#lay button')) b.setAttribute('aria-pressed', String(!!S.lay[b.dataset.v])); }
 $('#lay').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.lay[b.dataset.v] = !S.lay[b.dataset.v]; syncLay(); if (S.res) { drawMap(); legend(); } });
@@ -586,6 +789,7 @@ function infoAt(ev) {
   if (!S.res) return; const i = cellAt(ev); if (i < 0) return; const d = S.d, r = S.res, bits = [refOf(i), NRE.LE[d.cls[i]]];
   if (d.phi[i]) bits.push('priority ' + NRE.GROUPS[d.phi[i]].toLowerCase());
   if (d.did[i]) bits.push(d.names[d.did[i]]); if (d.flags[i] & NRE.F.AW) bits.push('ancient woodland'); if (d.flags[i] & NRE.F.FZ3) bits.push('flood zone 3'); else if (d.flags[i] & NRE.F.FZ2) bits.push('flood zone 2');
+  for (const k of ['alc', 'peat', 'rock', 'sup', 'cond']) { const L = S.cx[k]; if (!L || !L.lk.c[i]) continue; const C = NRE.CTX[k], nm = L.names[L.lk.n[i]]; bits.push(k === 'cond' ? 'SSSI ' + C.classes[L.lk.c[i]].toLowerCase() + (nm ? ' (' + nm + ')' : '') : k === 'rock' || k === 'sup' ? (nm || C.classes[L.lk.c[i]]) : C.classes[L.lk.c[i]]); }
   if (r.pick[i]) bits.push('new habitat site'); else if (r.score[i] > 0) bits.push('opportunity ' + Math.round(r.score[i] * 100));
   $('#info').textContent = bits.join(' · ');
 }
@@ -594,7 +798,7 @@ $('#copy').addEventListener('click', async () => { try { await navigator.clipboa
 if (window.self === window.top) { $('#print').hidden = false; $('#print').addEventListener('click', () => { try { window.print(); } catch {} }); }
 new MutationObserver(() => { if (S.res) { drawMap(); legend(); } }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (S.res) { drawMap(); legend(); } });
-loadPreset('calder');
+S.s41p = loadS41(); loadPreset('calder');
 }
 </script>
 </body>

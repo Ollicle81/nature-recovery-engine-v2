@@ -430,6 +430,127 @@ function fromBNG(e, n) {
   }
   return [lat, lon];
 }
-const api = { fromBNG, vectorise, decodeVec, chaikin, chaikinOpen, LE, GROUPS, FOCUS, F, leCode, phiGroup, toBNG, gridRef, parseGridRef, makeGrid, rasterise, pack, unpack, run, wfsUrl, layerList };
+
+/* ---------- v2 context layers: ground, condition and species. Shown and read, not modelled ---------- */
+const BGS = 'https://ogcapi.bgs.ac.uk/collections/';
+const up = p => (Object.values(p || {}).filter(v => typeof v === 'string').join(' ')).toUpperCase();
+function rockClass(p) {
+  const t = [p.rcs_d, p.rock_d, p.lex_d].map(v => String(v || '').toUpperCase()).join(' ');
+  if (/CHALK/.test(t)) return 6;
+  if (/GRANITE|BASALT|DOLERITE|GABBRO|ANDESITE|RHYOLITE|LAVA|TUFF|IGNEOUS|FELSIC|MAFIC|VOLCANI|PLUTON/.test(t)) return 7;
+  if (/SCHIST|GNEISS|SLATE|PSAMMITE|PELITE|QUARTZITE|METAMORPH|HORNFELS|PHYLLITE/.test(t)) return 8;
+  // otherwise by the rock named first (the dominant one), with mixed sandstone and mudstone kept apart
+  const order = (String(p.rcs_d || '').trim() ? String(p.rcs_d) : String(p.rock_d || '')).toUpperCase().match(/LIMESTONE|DOLOMITE|DOLOSTONE|SANDSTONE|CONGLOMERATE|BRECCIA|GRIT|MUDSTONE|SILTSTONE|SHALE|ARGILL\w*|COAL|CLAY|SILT|SAND|GRAVEL/g) || [];
+  const isS = w => /SANDSTONE|CONGLOMERATE|BRECCIA|GRIT/.test(w), isM = w => /MUDSTONE|SILTSTONE|SHALE|ARGILL|COAL/.test(w), first = order[0] || '', two = order.slice(0, 2);
+  if (/LIMESTONE|DOLOMITE|DOLOSTONE/.test(first)) return 5;
+  if (isS(first)) return order.some(isM) ? 2 : 1;
+  if (isM(first)) return two.some(isS) || (order.length <= 3 && order.some(isS)) ? 2 : 3;
+  if (/^(SAND|GRAVEL)$/.test(first)) return 10;
+  if (first) return 4;
+  if (/LIMESTONE/.test(t)) return 5; if (/SANDSTONE/.test(t)) return 1; if (/MUDSTONE|SHALE/.test(t)) return 3; if (/CLAY|SAND/.test(t)) return 4;
+  return 9;
+}
+function supClass(p) {
+  const t = [p.lex_d, p.rock_d, p.rcs_d].map(v => String(v || '').toUpperCase()).join(' ');
+  if (/PEAT/.test(t)) return 4;
+  if (/ALLUVI/.test(t)) return 2;
+  if (/TIDAL|LACUSTRINE|MARINE|ESTUARINE|SALTMARSH|LAKE/.test(t)) return 7;
+  if (/TILL|DIAMICTON|BOULDER CLAY/.test(t)) return 1;
+  if (/BLOWN|BEACH|STORM|DUNE/.test(t)) return 6;
+  if (/GLACIOFLUVIAL|TERRACE|SAND AND GRAVEL|GRAVEL/.test(t)) return 3;
+  if (/HEAD|COLLUVI|CLAY-WITH-FLINTS|SOLIFLUCTION/.test(t)) return 5;
+  return 8;
+}
+// "PENNINE LOWER COAL MEASURES FORMATION AND ... (UNDIFFERENTIATED) [SEE ALSO X]" -> "Pennine Lower Coal Measures Formation"
+function unitName(v) {
+  let a = String(v || '').replace(/\[[^\]]*\]/g, '').replace(/\((?:undifferentiated)\)/ig, '').trim(); if (!a) return '';
+  a = a.split(/\s+AND\s+(?=[A-Z ]*(FORMATION|GROUP|MEMBER|BEDS))/)[0].trim();
+  const small = new Set(['and', 'of', 'the', 'with', 'to', 'or']);
+  return a.toLowerCase().split(/\s+/).map((w, i) => i && small.has(w) ? w : w.replace(/^[a-z]/, c => c.toUpperCase())).join(' ').replace(/,\s*$/, '');
+}
+const CTX = {
+  alc: { src: 'dsp', slug: 'agricultural-land-classification-provisional-england', type: 'dataset-af1b847b-037b-4772-9c31-7edf584522aa:Agricultural_Land_Classification_Provisional_England',
+    title: 'Land grade', classes: ['', 'Grade 1, excellent', 'Grade 2, very good', 'Grade 3, good to moderate', 'Grade 4, poor', 'Grade 5, very poor', 'Non-agricultural', 'Urban'],
+    cls: p => { const s = String(p.alc_grade || '').toLowerCase(), m = s.match(/grade\s*(\d)/); return m ? +m[1] : /urban/.test(s) ? 7 : /non/.test(s) ? 6 : 0; }, name: () => '' },
+  peat: { src: 'dsp', slug: 'peaty-soils-location-england', type: 'dataset-55e74635-e65d-4997-8e6e-46bb76c6a0e0:Peaty_Soils_Location_England',
+    title: 'Peaty soils', classes: ['', 'Deep peaty soils', 'Shallow peaty soils', 'Soils with peaty pockets'],
+    cls: p => { const s = String(p.pclassdesc || '').toLowerCase(); return /deep/.test(s) ? 1 : /shallow/.test(s) ? 2 : /pocket|some/.test(s) ? 3 : 0; }, name: () => '' },
+  cond: { src: 'dsp', slug: 'sites-of-special-scientific-interest-units-england', type: 'dataset-1126e504-19c1-4e57-a54d-e2cdb3b762a5:Sites_of_Special_Scientific_Interest_Units_England',
+    title: 'SSSI condition', classes: ['', 'Favourable', 'Unfavourable recovering', 'Unfavourable no change', 'Unfavourable declining', 'Part destroyed or destroyed', 'Not assessed'],
+    cls: p => { const s = String(p.condition || '').toUpperCase(); return s === 'FAVOURABLE' ? 1 : /RECOVER/.test(s) ? 2 : /NO CHANGE/.test(s) ? 3 : /DECLIN/.test(s) ? 4 : /DESTROY/.test(s) ? 5 : 6; },
+    name: p => { const n = String(p.sssi_name || '').trim(); return n ? n + ' unit ' + (p.number ?? '') + (p.cond_date ? ', assessed ' + String(p.cond_date).slice(0, 4) : '') : ''; } },
+  rock: { src: 'bgs', coll: 'bgsgeology625kbedrock', title: 'Bedrock',
+    classes: ['', 'Sandstone', 'Sandstone with mudstone', 'Mudstone, siltstone and shale', 'Clay, silt and sand', 'Limestone', 'Chalk', 'Igneous rock', 'Metamorphic rock', 'Other rock', 'Sand and gravel'],
+    cls: rockClass, name: p => { const a = unitName(p.lex_d), b = String(p.rcs_d || p.rock_d || '').trim().toLowerCase(); return a + (a && b ? ': ' : '') + b; } },
+  sup: { src: 'bgs', coll: 'bgsgeology625ksuperficial', title: 'Superficial deposits',
+    classes: ['', 'Till (boulder clay)', 'Alluvium', 'Sand and gravel', 'Peat', 'Head and slope deposits', 'Blown sand and beach', 'Tidal and lake clays', 'Other deposits'],
+    cls: supClass, name: p => unitName(p.lex_d) }
+};
+function ctxUrl(key, g, start, count) {
+  const c = CTX[key];
+  if (c.src === 'dsp') return wfsUrl(c.slug, c.type, g, start, count);
+  const a = fromBNG(g.x0 - 200, g.y0 - 200), b = fromBNG(g.x1 + 200, g.y1 + 200);
+  return BGS + c.coll + '/items?f=json&limit=' + count + '&offset=' + start + '&bbox=' + [a[1], a[0], b[1], b[0]].map(v => v.toFixed(5)).join(',');
+}
+// Same compact form as vectorise, plus a name index: [class, nameIndex, ring...]
+function vecLayer(key, feats, g, tol) {
+  const c = CTX[key], names = [''], items = [], lo = -80, hi = g.size + 80, ll = c.src === 'bgs';
+  for (const f of feats || []) {
+    const k = c.cls(f.properties || {}); if (!k) continue;
+    const nm = c.name(f.properties || {}); let ni = nm ? names.indexOf(nm) : 0; if (nm && ni < 0) { names.push(nm); ni = names.length - 1; }
+    eachPoly(f.geometry, poly => {
+      const rings = [];
+      poly.forEach(r => {
+        let q = r.slice(0, -1).map(p => { const en = ll ? toBNG(p[1], p[0]) : p; return [en[0] - g.x0, g.y1 - en[1]]; });
+        q = clipRect(q, lo, hi); if (q.length < 3) return; q = dp(q.concat([q[0]]), tol || 3); q.pop(); if (q.length < 3 || area2(q) < 40) return;
+        const flat = []; let px = 0, py = 0; for (const p of q) { const x = Math.round(p[0]), y = Math.round(p[1]); flat.push(x - px, y - py); px = x; py = y; }
+        rings.push(flat);
+      });
+      if (rings.length) items.push([k, ni, ...rings]);
+    });
+  }
+  return { names, items };
+}
+function decodeLayer(v) {
+  return v.items.map(([c, n, ...rs]) => ({ c, n, rings: rs.map(r => { const o = new Float32Array(r.length); let x = 0, y = 0; for (let i = 0; i < r.length; i += 2) { x += r[i]; y += r[i + 1]; o[i] = x; o[i + 1] = y; } return o; }) }));
+}
+// Per-cell lookup grids from the decoded layer: class and name index of the last polygon to cover each cell
+function lookup(g, dec) {
+  const N = g.W * g.H, c = new Uint8Array(N), n = new Uint16Array(N);
+  for (const o of dec) {
+    const rings = o.rings.map(r => { const a = []; for (let i = 0; i < r.length; i += 2) a.push([g.x0 + r[i], g.y1 - r[i + 1]]); return a; });
+    fillPoly(g, rings, i => { c[i] = o.c; n[i] = o.n; });
+  }
+  return { c, n };
+}
+// Species: GBIF occurrence queries for the square (lon/lat polygon, anticlockwise)
+const GBIF = 'https://api.gbif.org/v1/occurrence/search';
+function sqWkt(g) {
+  const c = [[g.x0, g.y0], [g.x1, g.y0], [g.x1, g.y1], [g.x0, g.y1], [g.x0, g.y0]].map(([e, n]) => { const [la, lo] = fromBNG(e, n); return lo.toFixed(5) + ' ' + la.toFixed(5); });
+  return 'POLYGON((' + c.join(',') + '))';
+}
+const SP_Q = '&occurrenceStatus=PRESENT&hasGeospatialIssue=false&year=2000,2030';
+function gbifFacetUrl(g, offset) { return GBIF + '?limit=0&geometry=' + encodeURIComponent(sqWkt(g)) + SP_Q + '&facet=speciesKey&facet=classKey&facet=kingdomKey&facet=phylumKey&facetMincount=1&facetLimit=1000&facetOffset=' + (offset || 0); }
+function gbifPointsUrl(g, keys, offset) { return GBIF + '?limit=300&offset=' + (offset || 0) + '&geometry=' + encodeURIComponent(sqWkt(g)) + SP_Q + '&hasCoordinate=true&' + keys.map(k => 'taxonKey=' + k).join('&'); }
+// Broad groups from GBIF backbone keys
+function spGroup(r) {
+  const k = +r.kingdomKey, c = +r.classKey, p = +r.phylumKey;
+  if (k === 6) return 'Plants'; if (k === 5) return 'Fungi and lichens';
+  if (c === 212) return 'Birds'; if (c === 359) return 'Mammals'; if (c === 131) return 'Amphibians'; if (c === 358 || c === 11592253 || c === 11418114) return 'Reptiles';
+  if (c === 204 || c === 238 || c === 121) return 'Fish'; if (c === 216) return 'Insects'; if (p === 52) return 'Molluscs';
+  return k === 1 ? 'Other invertebrates' : 'Other';
+}
+const SPG = ['Plants', 'Fungi and lichens', 'Birds', 'Mammals', 'Amphibians', 'Reptiles', 'Fish', 'Insects', 'Molluscs', 'Other invertebrates', 'Other'];
+function spPoints(g, results) {
+  const out = [];
+  for (const r of results) {
+    if (r.decimalLatitude == null) continue;
+    const [e, n] = toBNG(r.decimalLatitude, r.decimalLongitude), x = e - g.x0, y = g.y1 - n;
+    if (x < 0 || y < 0 || x > g.size || y > g.size) continue;
+    out.push({ k: r.speciesKey, x: Math.round(x), y: Math.round(y), yr: r.year || 0, u: r.coordinateUncertaintyInMeters == null ? -1 : Math.round(r.coordinateUncertaintyInMeters) });
+  }
+  return out;
+}
+const api = { CTX, ctxUrl, vecLayer, decodeLayer, lookup, sqWkt, gbifFacetUrl, gbifPointsUrl, spGroup, SPG, spPoints, fromBNG, vectorise, decodeVec, chaikin, chaikinOpen, LE, GROUPS, FOCUS, F, leCode, phiGroup, toBNG, gridRef, parseGridRef, makeGrid, rasterise, pack, unpack, run, wfsUrl, layerList };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.NRE = api;
 })(typeof self !== 'undefined' ? self : this);
