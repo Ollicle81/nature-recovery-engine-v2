@@ -489,14 +489,20 @@ function drawSpecies() {
   if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
   const cx = c.getContext('2d'); cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, c.width, c.height);
   if (!S.lay.sp || !S.sp || !S.sp.pts || !S.s41 || !V.k) return;
-  const P = pal(), g = S.g, sel = S.spSel, ring = css(P.bg), r = sel ? 6.5 : 5.2;
+  const P = pal(), g = S.g, sel = S.spSel, ring = css(P.bg), r = sel ? 4.9 : 3.9;
   cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.save(); cx.beginPath(); cx.rect(V.tx, V.ty, g.size * V.k, g.size * V.k); cx.clip();
   const by = new Map();
   for (const q of S.sp.pts) { if (sel ? q.k !== sel : !spShown(q.k)) continue; const t = S.s41.get(q.k); if (!t) continue; const x = V.tx + q.x * V.k, y = V.ty + q.y * V.k; if (x < -9 || y < -9 || x > W + 9 || y > H + 9) continue; (by.get(t.g) || by.set(t.g, []).get(t.g)).push(x, y); }
   for (const [gn, a] of by) {
     cx.beginPath(); for (let i = 0; i < a.length; i += 2) { cx.moveTo(a[i] + r, a[i + 1]); cx.arc(a[i], a[i + 1], r, 0, 6.2832); }
-    cx.lineWidth = 2.4; cx.strokeStyle = ring; cx.stroke(); cx.fillStyle = css(P.sp[gn] || P.sp.Other); cx.fill();
+    const col = css(P.sp[gn] || P.sp.Other);
+    if (sel) { // picked species: soft glow in its colour, then an ink ring outside a light one
+      cx.save(); cx.shadowColor = col; cx.shadowBlur = 10; cx.fillStyle = col; cx.fill(); cx.restore();
+      cx.lineWidth = 5; cx.strokeStyle = css(P.ink); cx.stroke(); cx.lineWidth = 2.6; cx.strokeStyle = ring; cx.stroke(); cx.fillStyle = col; cx.fill();
+    } else { cx.lineWidth = 2; cx.strokeStyle = ring; cx.stroke(); cx.fillStyle = col; cx.fill(); }
   }
+  // the record last tapped on the map: an orange ring
+  const t = S.spTap; if (t && (sel ? t.k === sel : spShown(t.k))) { const x = V.tx + t.x * V.k, y = V.ty + t.y * V.k; cx.beginPath(); cx.arc(x, y, r + 6, 0, 6.2832); cx.lineWidth = 4.5; cx.strokeStyle = ring; cx.stroke(); cx.lineWidth = 2.5; cx.strokeStyle = '#CD8161'; cx.stroke(); }
   cx.restore();
 }
 // scale bar and north arrow follow the live view, not the drawn one
@@ -797,7 +803,7 @@ function spPanel() {
   el.innerHTML = h + '</div></div>';
 }
 function selectSpecies(k, zoom) {
-  S.spSel = S.spSel === k ? 0 : k;
+  S.spSel = S.spSel === k ? 0 : k; S.spTap = null;
   if (S.spSel) {
     S.lay.sp = true; syncLay(); const t = S.s41.get(k), o = S.sp.pri.find(x => x.k === k);
     $('#info').textContent = `${t.v || t.n}: ${statusText(k)}. ${o.mapped} record${o.mapped === 1 ? '' : 's'} on the map${o.mapped < o.c ? ` of ${o.c}` : ''}${o.last ? ', latest ' + o.last : ''}.`;
@@ -827,7 +833,7 @@ async function loadBgs(k, quiet) {
     if (!quiet || S.ground === k) { status('The BGS geology service could not be reached from this page. It loads on the hosted copy.'); if (S.ground === k) { S.ground = 'cover'; setPressed('#ground', 'cover'); if (S.res) { drawMap(); legend(); } } }
   } finally { S.bgsBusy[k] = false; }
 }
-function afterArea() { S.spSel = 0; loadBgs('rock', true); loadBgs('sup', true); }
+function afterArea() { S.spSel = 0; S.spTap = null; loadBgs('rock', true); loadBgs('sup', true); }
 
 /* ---- Run ---- */
 function compute(keepView) {
@@ -975,13 +981,13 @@ function syncLay() { for (const b of document.querySelectorAll('#lay button')) b
 $('#lay').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.lay[b.dataset.v] = !S.lay[b.dataset.v]; syncLay(); if (S.res) { drawMap(); legend(); } });
 function cellAt(ev) { const g = S.g, [x, y] = sxy(ev), mx = (x - V.tx) / V.k, my = (y - V.ty) / V.k, c = Math.floor(mx / g.cell), r = Math.floor(my / g.cell); return c >= 0 && r >= 0 && c < g.W && r < g.H ? r * g.W + c : -1; }
 function spAt(ev) { // nearest visible species record within 12 px
-  if (!S.lay.sp || !S.sp || !S.sp.pts || !S.s41) return null; const [x, y] = sxy(ev); let best = null, bd = 196;
+  if (!S.lay.sp || !S.sp || !S.sp.pts || !S.s41) return null; const [x, y] = sxy(ev); let best = null, bd = 169;
   for (const q of S.sp.pts) { if (S.spSel ? q.k !== S.spSel : !spShown(q.k)) continue; const dx = V.tx + q.x * V.k - x, dy = V.ty + q.y * V.k - y, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = q; } }
   return best;
 }
 function infoAt(ev, tap) {
   if (!S.res) return;
-  const q = spAt(ev); if (q) { const t = S.s41.get(q.k); $('#info').textContent = `${t.v || t.n} · ${statusText(q.k)} · recorded ${q.yr || 'date unknown'}${q.u >= 0 ? `, placed to ${q.u >= 1000 ? (q.u / 1000).toFixed(1) + ' km' : q.u + ' m'}` : ', accuracy not stated'}${tap ? ' · tap the name in the Species tab to see all its records' : ''}`; return; }
+  const q = spAt(ev); if (tap && S.spTap !== q) { S.spTap = q; drawSpecies(); } if (q) { const t = S.s41.get(q.k); $('#info').textContent = `${t.v || t.n} · ${statusText(q.k)} · recorded ${q.yr || 'date unknown'}${q.u >= 0 ? `, placed to ${q.u >= 1000 ? (q.u / 1000).toFixed(1) + ' km' : q.u + ' m'}` : ', accuracy not stated'}${tap ? ' · tap the name in the Species tab to see all its records' : ''}`; return; }
   const i = cellAt(ev); if (i < 0) { if (tap) $('#info').textContent = 'Outside the study square. Use the arrows on its edges to move it.'; return; } const d = S.d, r = S.res, bits = [refOf(i), NRE.LE[d.cls[i]]];
   if (d.phi[i]) bits.push('priority ' + NRE.GROUPS[d.phi[i]].toLowerCase());
   if (d.did[i]) bits.push(d.names[d.did[i]]); if (d.flags[i] & NRE.F.AW) bits.push('ancient woodland'); if (d.flags[i] & NRE.F.FZ3) bits.push('flood zone 3'); else if (d.flags[i] & NRE.F.FZ2) bits.push('flood zone 2');
