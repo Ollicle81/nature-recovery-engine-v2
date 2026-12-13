@@ -457,10 +457,9 @@ function drawMap() {
     const sel = S.spSel, bg = css(P.bg);
     for (const pass of [0, 1]) for (const q of S.sp.pts) {
       const sp = S.s41 && S.s41.get(q.k); if (!sp || (q.k !== sel && !spShown(q.k))) continue; const on = !sel || sel === q.k; if ((pass === 1) !== (on && !!sel)) continue;
-      const col = css(P.sp[sp.g] || P.sp.Other), rr = (sel === q.k ? 4.6 : 3.4) * u;
+      const col = css(P.sp[sp.g] || P.sp.Other), rr = (sel === q.k ? 5.6 : 4.2) * u;
       cx.globalAlpha = on ? 1 : .18; cx.beginPath(); cx.arc(q.x, q.y, rr, 0, 6.2832);
-      if (q.u > 250 || q.u < 0) { cx.lineWidth = 2.6 * u; cx.strokeStyle = bg; cx.stroke(); cx.lineWidth = 1.4 * u; cx.strokeStyle = col; cx.stroke(); }
-      else { cx.fillStyle = col; cx.fill(); cx.lineWidth = 1 * u; cx.strokeStyle = bg; cx.stroke(); }
+      cx.lineWidth = 1.4 * u; cx.strokeStyle = bg; cx.stroke(); cx.fillStyle = col; cx.fill();
     }
     cx.globalAlpha = 1;
   }
@@ -560,7 +559,7 @@ function legend() {
   const GL = S.ground !== 'cover' && S.cx[S.ground];
   if (GL) { const C = NRE.CTX[S.ground]; it.push(['h', C.title]); it.push(...[...GL.cov.keys()].sort((a, b) => a - b).map(c => [one(P.ctx[S.ground][c]), C.classes[c]])); }
   if (S.lay.cond && S.cx.cond) { const C = NRE.CTX.cond; it.push(['h', 'SSSI condition']); it.push(...[...new Set(S.cx.cond.items.map(o => o.c))].sort().map(c => [`<i style="background:repeating-linear-gradient(-45deg,${css(P.cond[c])} 0 1.5px,transparent 1.5px 4px);border:1.5px solid ${css(P.cond[c])}"></i>`, C.classes[c]])); }
-  if (S.lay.sp && S.sp && S.sp.pts && S.s41) { it.push(['h', 'Priority species: ' + spFilterLabel().toLowerCase()]); const gs = [...new Set(S.sp.pts.filter(q => spShown(q.k) || q.k === S.spSel).map(q => (S.s41.get(q.k) || {}).g).filter(Boolean))].sort((a, b) => NRE.SPG.indexOf(a) - NRE.SPG.indexOf(b)); it.push(...gs.map(gn => [`<span class="dot" style="background:${css(P.sp[gn])}"></span>`, gn]), [`<span class="dot" style="border:1.5px solid var(--mute)"></span>`, 'Hollow: location approximate (over 250 m) or not stated']); }
+  if (S.lay.sp && S.sp && S.sp.pts && S.s41) { it.push(['h', 'Priority species: ' + spFilterLabel().toLowerCase()]); const gs = [...new Set(S.sp.pts.filter(q => spShown(q.k) || q.k === S.spSel).map(q => (S.s41.get(q.k) || {}).g).filter(Boolean))].sort((a, b) => NRE.SPG.indexOf(a) - NRE.SPG.indexOf(b)); it.push(...gs.map(gn => [`<span class="dot" style="background:${css(P.sp[gn])}"></span>`, gn]), ['', 'Tap a dot for its date and how precisely it was placed']); }
   if (!S.lay.sp) it.push(['h', 'Species'], ['', 'Turn on Priority species in Layers, or pick one in the Species tab.']);
   $('#legend').innerHTML = it.map(([sw, t]) => sw === 'h' ? `<h5>${esc(t)}</h5>` : `<span>${sw}${esc(t)}</span>`).join('');
 }

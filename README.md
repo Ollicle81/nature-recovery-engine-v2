@@ -16,7 +16,7 @@ Version 1 is still live at https://ollicle81.github.io/nature-recovery-engine/ (
   - peaty soils
   - bedrock geology and superficial deposits (BGS, 1:625 000)
 - **SSSI unit condition**: each unit outlined and hatched by its latest assessment, from favourable to declining.
-- **Priority species**: records since 2000 of all 943 species on the Section 41 list (species of principal importance in England), from GBIF. Tap a species to find it on the map. Records placed to more than 250 m, or with no stated accuracy, are drawn hollow.
+- **Priority species**: records since 2000 of all 943 species on the Section 41 list (species of principal importance in England), from GBIF. Tap a species to find it on the map. Tap a dot to see its date and how precisely it was placed.
 - **A richer brief**: a ground note for every site (for example, no trees on deep peat; chalk favours calcareous grassland; sand and gravel may not hold water), condition-led priorities for "better", and the priority species to design for, with those recorded within 500 m of each site.
 
 The connectivity model itself is unchanged. The new layers shape the design and the brief; they are not weighted in the network model.
