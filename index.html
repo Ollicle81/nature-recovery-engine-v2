@@ -17,7 +17,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#1b2522);--ink:light-dark(#2D3D39,#EFE7E5);--mute:light-dark(#6C7774,#ABB1B0);--rule:light-dark(#ABB1B0,#45524e);--panel:light-dark(#EFE7E5,#26322f);--pink:light-dark(#DFCECB,#33403c);--acc:#CD8161;--sheet:light-dark(#ffffff,#202b28)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:24px}
+html{scroll-padding-top:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 .band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
 h1,h2,h3,h4{font-weight:600;letter-spacing:-.02em;margin:0;text-wrap:balance}
@@ -32,10 +32,10 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
 
 <style>
 .top{padding-bottom:0}
-.head{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px 48px;align-items:end;border-top:2px solid var(--ink);padding-top:20px}
-h1{font-size:clamp(40px,5.6vw,76px);line-height:1}
+.head{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px 48px;align-items:end;border-top:2px solid var(--ink);padding-top:18px}
+h1{font-size:clamp(32px,4.2vw,56px);line-height:1.02}
 .lead{font-size:clamp(18px,1.6vw,21px);line-height:1.45;margin:0}
-.ctl{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px 40px;margin:28px 0 22px;align-items:end}
+.ctl{margin:22px 0 18px;max-width:860px}.chips{margin-top:10px}
 .find{display:flex;gap:8px}
 .find input{flex:1;font:400 16px/1 Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--ink);border-radius:2px;padding:0 12px;min-height:44px}
 .btn,.seg button{font:500 15px/1 Inter,system-ui,sans-serif;color:var(--ink);background:none;border:1px solid var(--ink);border-radius:2px;padding:0 16px;min-height:44px;cursor:pointer}
@@ -53,76 +53,123 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 @media(max-width:600px){.chips{display:grid;grid-template-columns:1fr 1fr}.chips button{font-size:13px;text-align:left}.seg{width:100%}.seg button{flex:1 1 auto;padding:0 10px}}
 </style>
 <header class="band top"><div class="wrap">
-  <p class="lab" style="color:var(--mute)">Nature Recovery Opportunity Engine · version 2</p>
   <div class="head">
-    <h1>Where new habitat joins up the most</h1>
+    <div><p class="lab" style="color:var(--mute)">Nature Recovery Opportunity Engine · version 2</p><h1>Where new habitat joins up the most</h1></div>
     <p class="lead">Pick a place in England and a habitat. The engine maps what is already there, finds the gaps that keep it apart, and spends a small land budget where it joins up most. Then it writes the brief.</p>
   </div>
   <div class="ctl">
-    <div>
-      <p class="lab" id="findlab">Place: postcode, town, grid reference or lat, long</p>
-      <form class="find" id="find" autocomplete="off"><input id="q" aria-labelledby="findlab" placeholder="HD6 1AA, Hebden Bridge, SE 145 228"><button class="btn solid" type="submit">Map it</button></form>
-      <div class="chips" id="presets" role="group" aria-label="Example areas"></div>
-      <p class="status" id="status" role="status"></p>
-    </div>
-    <div>
-      <p class="lab">Habitat</p>
-      <div class="seg" id="focus" role="group" aria-label="Habitat"><button data-v="wood">Woodland</button><button data-v="grass">Grassland</button><button data-v="wet">Wetland</button><button data-v="heath">Heath and bog</button></div>
-      <p class="lab" style="margin-top:14px">Area</p>
-      <div style="display:flex;flex-wrap:wrap;gap:8px 12px">
-        <div class="seg" id="size" role="group" aria-label="Area size"><button data-v="4000">4 km</button><button data-v="6000" aria-pressed="true">6 km</button><button data-v="8000">8 km</button></div>
-        <div class="seg" id="move" role="group" aria-label="Move the square"><button data-v="w" aria-label="Move west">←</button><button data-v="n" aria-label="Move north">↑</button><button data-v="s" aria-label="Move south">↓</button><button data-v="e" aria-label="Move east">→</button></div>
-      </div>
-    </div>
+    <p class="lab" id="findlab">Place: postcode, town, grid reference or lat, long</p>
+    <form class="find" id="find" autocomplete="off"><input id="q" aria-labelledby="findlab" placeholder="HD6 1AA, Hebden Bridge, SE 145 228"><button class="btn solid" type="submit">Map it</button></form>
+    <div class="chips" id="presets" role="group" aria-label="Example areas"></div>
+    <p class="status" id="status" role="status"></p>
   </div>
 </div></header>
 
 <style>
-.atlas{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px 40px}
-.fig{position:relative;aspect-ratio:1;width:100%;background:var(--panel)}
-.fig canvas,.fig svg{position:absolute;inset:0;width:100%;height:100%}
-.fig canvas{cursor:crosshair}.fig #bm{pointer-events:none;transition:opacity .15s}.fade{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}.fade input{width:130px;accent-color:#CD8161}
-.attr{position:absolute;left:6px;bottom:4px;font-size:11px;line-height:1.3;color:var(--ink);background:color-mix(in srgb,var(--bg) 82%,transparent);padding:1px 5px;max-width:60%;pointer-events:none}.fig svg{pointer-events:none;overflow:visible}
+.stage{scroll-margin-top:0;position:relative;height:100vh;height:100dvh;min-height:560px;background:var(--panel);overflow:hidden;-webkit-user-select:none;user-select:none;--dockw:376px;--dockh:44px}
+.stage.full{position:fixed;inset:0;height:auto;min-height:0;z-index:40}
+#lyr{position:absolute;inset:0;transform-origin:0 0}
+#lyr canvas,#lyr svg,#fx{position:absolute;inset:0;width:100%;height:100%}
+#bm,#ov,#fx{pointer-events:none}#ov,#fx{overflow:visible}#bm{transition:opacity .15s}
+#cv{cursor:grab;touch-action:pan-y}.stage.full #cv{touch-action:none}.stage.drag #cv{cursor:grabbing}
+#edges{position:absolute;inset:0;pointer-events:none}
+.edge{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:1px solid var(--ink);background:var(--bg);color:var(--ink);font:500 17px/1 Inter,system-ui,sans-serif;cursor:pointer;display:grid;place-items:center;padding:0;pointer-events:auto;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.chip{position:absolute;top:12px;left:12px;max-width:calc(100% - var(--dockw) - 36px);background:var(--bg);border:0;border-left:4px solid var(--acc);padding:9px 14px;text-align:left;font:400 14px/1.35 Inter,system-ui,sans-serif;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.14);cursor:pointer}
+.chip b{font-weight:600}.chip:empty{display:none}
+.mapbtns{position:absolute;right:calc(var(--dockw) + 12px);bottom:16px;display:grid;gap:6px}
+.mapbtns button{width:44px;height:44px;background:var(--bg);color:var(--ink);border:1px solid var(--ink);border-radius:2px;font:400 24px/1 Inter,system-ui,sans-serif;cursor:pointer;display:grid;place-items:center;padding:0}
+.readout{position:absolute;left:12px;bottom:32px;margin:0;max-width:min(600px,calc(100% - var(--dockw) - 90px));background:color-mix(in srgb,var(--bg) 92%,transparent);padding:6px 10px;font-size:13.5px;line-height:1.4;pointer-events:none}
+.readout:empty{display:none}
+.attr{position:absolute;left:12px;bottom:8px;font-size:11px;line-height:1.3;color:var(--ink);background:color-mix(in srgb,var(--bg) 82%,transparent);padding:1px 5px;max-width:60%;pointer-events:none}
+.hint{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);background:rgba(27,37,34,.86);color:#fff;padding:12px 18px;font-size:15px;line-height:1.4;pointer-events:none;border-radius:2px;max-width:80%;text-align:center}.hint[hidden]{display:none}
 .load[hidden]{display:none}.load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:15px;text-align:center;padding:20px}
-.under{display:grid;gap:10px;margin-top:12px}.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.rl{font:500 13px/1.2 Inter,system-ui,sans-serif;color:var(--mute);width:64px;flex:none}.side{display:grid;gap:16px;align-content:start}
-.gb{display:grid;grid-template-columns:9.5em minmax(0,1fr) auto;align-items:center;gap:8px;font-size:13.5px;margin:3px 0}.gb b{height:8px;display:block;border-radius:1px}.gb em{font-style:normal;color:var(--mute);font-variant-numeric:tabular-nums}
-.spl{list-style:none;margin:6px 0 0;padding:0 6px 0 0;max-height:440px;overflow-y:auto;overscroll-behavior:contain;border-bottom:.5px solid var(--ink)}.fade[hidden]{display:none}.spl h5{font:500 13px/1.3 Inter,system-ui,sans-serif;color:var(--mute);margin:12px 0 2px;display:flex;align-items:center;gap:6px}.spl button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;padding:7px 4px;border-bottom:.5px solid var(--rule);cursor:pointer;font-size:14px;line-height:1.3}.spl button:focus-visible{outline:2px solid var(--acc)}.spl button[aria-pressed=true]{background:var(--bg);box-shadow:inset 3px 0 0 var(--ink)}.spl i{color:var(--mute)}.spl span{color:var(--mute);font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
-@media(max-width:600px){.rl{width:100%}}
+.dock{position:absolute;top:12px;right:12px;bottom:12px;width:352px;background:var(--bg);display:flex;flex-direction:column;box-shadow:0 1px 2px rgba(0,0,0,.12),0 8px 28px rgba(0,0,0,.12);-webkit-user-select:text;user-select:text}
+.dock.closed{bottom:auto}
+.tabs{display:flex;border-bottom:1px solid var(--ink);flex:none}
+.tabs button{flex:1 1 auto;min-height:44px;background:none;border:0;font:500 14px/1 Inter,system-ui,sans-serif;color:var(--mute);cursor:pointer;padding:0 6px}
+.tabs button[aria-selected=true]{color:var(--ink);box-shadow:inset 0 -3px 0 var(--acc)}
+.tabs .hide{flex:0 0 44px;font-size:22px;font-weight:400}.dock.closed .hide{display:none}
+.pane{flex:1;overflow:auto;padding:14px 16px 18px;overscroll-behavior:contain}
+.pane[hidden],.dock.closed .pane{display:none}
+.pane .lab{margin-top:14px}.pane .lab:first-child{margin-top:0}
+.pane .seg{width:100%}.pane .seg button{flex:1 1 auto;padding:0 10px;font-size:14px}
+.fade{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin-top:8px}.fade input{flex:1;accent-color:#CD8161}.fade[hidden]{display:none}
 .tog{display:flex;flex-wrap:wrap;gap:8px}.tog button{font:400 14px/1.2 Inter,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:0;border-radius:2px;padding:0 12px;min-height:44px;cursor:pointer}.tog button[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--ink)}
-.legend i.rp{display:inline-flex;border:0;width:auto}.legend i.rp b{width:12px;height:14px;display:block;border:.5px solid var(--rule);border-left-width:0}.legend i.rp b:first-child{border-left-width:.5px}
-.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:14px;color:var(--mute)}
-.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:14px;height:14px;display:inline-block;border:.5px solid var(--rule)}
-.info{font-size:14px;color:var(--mute);margin-top:6px;min-height:1.45em}
-.panel{background:var(--panel);padding:22px 22px 18px;align-self:start}
-.big{font-size:clamp(44px,5vw,64px);line-height:1;font-weight:600;letter-spacing:-.03em;margin:6px 0 4px;white-space:nowrap}
+.legend{display:grid;gap:7px;font-size:14px;color:var(--ink)}
+.legend span{display:flex;align-items:center;gap:8px;line-height:1.3}.legend i{width:16px;height:16px;display:inline-block;border:.5px solid var(--rule);flex:none}.legend svg{flex:none}
+.legend i.rp{display:inline-flex;border:0;width:auto}.legend i.rp b{width:12px;height:16px;display:block;border:.5px solid var(--rule);border-left-width:0}.legend i.rp b:first-child{border-left-width:.5px}
+.legend h5{font:500 12px/1.2 Inter,system-ui,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin:8px 0 0}
+.big{font-size:clamp(40px,4vw,56px);line-height:1;font-weight:600;letter-spacing:-.03em;margin:6px 0 4px;white-space:nowrap}
 .big span{color:var(--mute);font-weight:400}
-.sub{font-size:17px;margin-bottom:14px}
-.kf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;border-top:.5px solid var(--ink);padding-top:12px;margin-top:12px}
-.kf div{font-size:14px;line-height:1.3}.kf strong{display:block;font-size:24px;font-weight:600;letter-spacing:-.02em;line-height:1.15;white-space:nowrap}
+.sub{font-size:16px;margin-bottom:12px}
+.kf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;border-top:.5px solid var(--ink);padding-top:12px;margin-top:12px}
+.kf div{font-size:13.5px;line-height:1.3}.kf strong{display:block;font-size:21px;font-weight:600;letter-spacing:-.02em;line-height:1.15;white-space:nowrap}
 .budget{border-top:.5px solid var(--ink);padding-top:12px;margin-top:14px}
 .budget input{width:100%;accent-color:var(--acc);min-height:44px}
 .warn{font-size:15px;border-top:.5px solid var(--ink);padding-top:10px;margin:12px 0 0}
 .sites{list-style:none;padding:0;margin:12px 0 0;border-top:.5px solid var(--ink)}
-.sites li{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:8px;font-size:14px;padding:7px 0;border-bottom:.5px solid var(--rule)}
+.sites button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:8px;width:100%;font-size:14px;padding:8px 2px;border-bottom:.5px solid var(--rule);cursor:pointer}.sites button:focus-visible{outline:2px solid var(--acc)}
 .sites b{font-weight:600}.sites .ha{font-variant-numeric:tabular-nums;white-space:nowrap}
-@media(max-width:860px){.atlas{grid-template-columns:minmax(0,1fr)}}
+.sel{font:400 15px/1.2 Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--ink);border-radius:2px;min-height:44px;padding:0 10px;width:100%}
+.spl{margin-top:10px;border-top:.5px solid var(--ink)}
+.spl h5{font:500 13px/1.3 Inter,system-ui,sans-serif;color:var(--mute);margin:12px 0 2px;display:flex;align-items:center;gap:6px}
+.spl button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:12px minmax(0,1fr) auto;align-items:baseline;gap:2px 9px;width:100%;padding:8px 4px;border-bottom:.5px solid var(--rule);cursor:pointer;font-size:14px;line-height:1.3}
+.spl button:focus-visible{outline:2px solid var(--acc)}.spl button[aria-pressed=true]{background:var(--panel);box-shadow:inset 3px 0 0 var(--ink)}
+.spl i{color:var(--mute)}.spl .n{color:var(--mute);font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.rl{display:inline-block;font:600 11px/1 Inter,system-ui,sans-serif;letter-spacing:.03em;padding:3px 5px;border-radius:2px;margin-left:6px;vertical-align:1px;background:var(--panel);color:var(--ink)}
+.rl.t1{background:#7E3036;color:#fff}.rl.t2{background:#C9A24E;color:#1b2522}
+@media(max-width:760px){
+  .stage{--dockw:0px}
+  .dock{top:auto;left:0;right:0;bottom:0;width:auto;max-height:55%}
+  .dock.closed{bottom:0}
+  .chip{right:12px;max-width:none}
+  .mapbtns{right:10px;bottom:auto;top:84px}
+  .readout{bottom:calc(var(--dockh) + 10px);max-width:calc(100% - 24px)}
+  .attr{bottom:calc(var(--dockh) + 2px);left:auto;right:6px;max-width:70%}
+  .readout{bottom:calc(var(--dockh) + 26px)}
+}
+.gb{display:grid;grid-template-columns:9.5em minmax(0,1fr) auto;align-items:center;gap:8px;font-size:14px;margin:4px 0}.gb b{height:9px;display:block;border-radius:1px}.gb em{font-style:normal;color:var(--mute);font-variant-numeric:tabular-nums}
+.datag{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px 48px;align-items:start}
+.sptab{width:100%;border-collapse:collapse;font-size:14.5px}.sptab th{font-weight:500;text-align:left;border-bottom:.5px solid var(--ink);padding:6px 10px 6px 0;vertical-align:bottom;position:sticky;top:0;background:var(--bg)}
+.sptab td{border-bottom:.5px solid var(--rule);padding:7px 10px 7px 0;vertical-align:top}.sptab td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sptab tbody tr{cursor:pointer}.sptab tbody tr:hover{background:var(--panel)}.sptab i{color:var(--mute)}
+.tabwrap{max-height:70vh;overflow:auto;border-bottom:.5px solid var(--ink)}
+@media(max-width:860px){.datag{grid-template-columns:minmax(0,1fr)}}
 </style>
-<main class="band" style="padding-top:0"><div class="wrap">
-  <div class="atlas">
-    <div>
-      <div class="fig" id="fig"><canvas id="bm" aria-hidden="true"></canvas><canvas id="cv" role="img" aria-label="Plan of the chosen square showing existing habitat and the best places for new habitat"></canvas><svg id="ov"></svg><div class="attr" id="attr"></div><div class="load" id="load">Loading the first example…</div></div>
-      <div class="under">
-        <div class="row"><span class="rl">Show</span><div class="seg" id="view" role="group" aria-label="Map view"><button data-v="opp" aria-pressed="true">Opportunities</button><button data-v="now">Networks now</button><button data-v="after">Networks after</button><button data-v="cover">Habitats</button></div></div>
-        <div class="row"><span class="rl">Ground</span><div class="seg" id="ground" role="group" aria-label="Ground layer"><button data-v="cover" aria-pressed="true">Land cover</button><button data-v="alc">Land grade</button><button data-v="peat">Peaty soils</button><button data-v="rock">Bedrock</button><button data-v="sup">Superficial</button></div></div>
-        <div class="row"><span class="rl">Basemap</span><div class="seg" id="base" role="group" aria-label="Basemap"><button data-v="off">None</button><button data-v="streets" aria-pressed="true">Streets</button><button data-v="aerial">Aerial</button></div><label class="fade" id="fadeL">Strength <input type="range" id="fade" min="15" max="100" value="55" aria-label="Basemap strength"></label></div>
-        <div class="row"><span class="rl">Overlays</span><div class="tog" id="lay" role="group" aria-label="Map layers"><button data-v="des" aria-pressed="true">Designated sites</button><button data-v="cond" aria-pressed="false">SSSI condition</button><button data-v="aw" aria-pressed="true">Ancient woodland</button><button data-v="fz" aria-pressed="false">Flood zones</button><button data-v="sp" aria-pressed="false">Priority species</button></div></div>
-      </div>
-      <div class="legend" id="legend"></div>
-      <p class="info" id="info">Tap or hover on the plan to read a cell.</p>
+<main>
+<section class="stage" id="stage" aria-label="Map">
+  <div id="lyr"><canvas id="bm" aria-hidden="true"></canvas><canvas id="cv" role="img" aria-label="Plan of the chosen square showing existing habitat and the best places for new habitat"></canvas><svg id="ov"></svg><div id="edges"></div></div>
+  <svg id="fx" aria-hidden="true"></svg>
+  <button class="chip" id="chip" type="button"></button>
+  <div class="mapbtns"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button><button type="button" id="zfit" aria-label="Fit the square"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4.5" y="4.5" width="11" height="11"/><path d="M1 6V1h5M14 1h5v5M19 14v5h-5M6 19H1v-5"/></svg></button><button type="button" id="full" aria-label="Full screen"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/></svg></button></div>
+  <p class="readout" id="info" aria-live="polite"></p>
+  <div class="attr" id="attr"></div>
+  <div class="hint" id="hint" hidden></div>
+  <div class="load" id="load">Loading the first example…</div>
+  <aside class="dock" id="dock" aria-label="Map panel">
+    <div class="tabs" role="tablist"><button type="button" role="tab" data-t="plan">Plan</button><button type="button" role="tab" data-t="layers">Layers</button><button type="button" role="tab" data-t="key" aria-selected="true">Key</button><button type="button" role="tab" data-t="species">Species</button><button type="button" class="hide" id="dockx" aria-label="Hide the panel">×</button></div>
+    <div class="pane" data-p="plan" hidden>
+      <p class="lab">Habitat</p>
+      <div class="seg" id="focus" role="group" aria-label="Habitat"><button data-v="wood">Woodland</button><button data-v="grass">Grassland</button><button data-v="wet">Wetland</button><button data-v="heath">Heath and bog</button></div>
+      <div id="panel" aria-live="polite" style="margin-top:14px"></div>
+      <p class="lab">Area</p>
+      <div class="seg" id="size" role="group" aria-label="Area size"><button data-v="4000">4 km</button><button data-v="6000" aria-pressed="true">6 km</button><button data-v="8000">8 km</button></div>
+      <p class="cap" style="margin-top:8px">Use the arrows on the edges of the square to move it.</p>
     </div>
-    <div class="side"><aside class="panel" id="panel" aria-live="polite"></aside><aside class="panel" id="spp" aria-live="polite"></aside></div>
-  </div>
-</div></main>
+    <div class="pane" data-p="layers" hidden>
+      <p class="lab">Show</p><div class="seg" id="view" role="group" aria-label="Map view"><button data-v="opp" aria-pressed="true">Opportunities</button><button data-v="now">Networks now</button><button data-v="after">Networks after</button><button data-v="cover">Habitats</button></div>
+      <p class="lab">Ground</p><div class="seg" id="ground" role="group" aria-label="Ground layer"><button data-v="cover" aria-pressed="true">Land cover</button><button data-v="alc">Land grade</button><button data-v="peat">Peaty soils</button><button data-v="rock">Bedrock</button><button data-v="sup">Superficial</button></div>
+      <p class="lab">Basemap</p><div class="seg" id="base" role="group" aria-label="Basemap"><button data-v="off">None</button><button data-v="streets" aria-pressed="true">Streets</button><button data-v="aerial">Aerial</button></div>
+      <label class="fade" id="fadeL">Strength <input type="range" id="fade" min="15" max="100" value="55" aria-label="Basemap strength"></label>
+      <p class="lab">Overlays</p><div class="tog" id="lay" role="group" aria-label="Map layers"><button data-v="des" aria-pressed="true">Designated sites</button><button data-v="cond" aria-pressed="false">SSSI condition</button><button data-v="aw" aria-pressed="true">Ancient woodland</button><button data-v="fz" aria-pressed="false">Flood zones</button><button data-v="sp" aria-pressed="false">Priority species</button></div>
+    </div>
+    <div class="pane" data-p="key"><div class="legend" id="legend"></div></div>
+    <div class="pane" data-p="species"><div id="spf"></div><div class="spl" id="spl"></div></div>
+  </aside>
+</section>
+<section class="band" id="data"><div class="wrap"><div id="spp"></div></div></section>
+</main>
 
 <style>
 .briefband{background:var(--panel)}
@@ -181,6 +228,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
     <li>Bedrock and superficial geology: BGS Geology 625k © UKRI, British Geological Survey, Open Government Licence</li>
     <li>Species records: <a href="https://www.gbif.org">GBIF.org</a>, occurrence search API, records since 2000 from many publishers, each under its own licence (CC0, CC BY or CC BY-NC)</li>
     <li>Priority species: list of species of principal importance in England under Section 41 of the NERC Act 2006, Defra and Natural England</li>
+    <li>Threat status: Conservation Designations for UK Taxa (GB and England Red Lists, Birds of Conservation Concern), JNCC, June 2026. Contains JNCC/NE/NRW/NatureScot data © copyright and database right 2026, Open Government Licence</li>
     <li>Place search: <a href="https://postcodes.io">postcodes.io</a>, using Ordnance Survey and ONS open data</li>
     <li>Lawton, J. H. et al. (2010) Making Space for Nature: a review of England’s wildlife sites and ecological network. Report to Defra.</li>
     <li>Contains Natural England and Environment Agency data © Crown copyright and database right 2026, used under the Open Government Licence v3.0. Contains Ordnance Survey data © Crown copyright and database right 2026.</li>
@@ -199,7 +247,7 @@ const PRESETS = [
   { id: 'wareham', name: 'Wareham heaths, Dorset' },
   { id: 'lewes', name: 'South Downs at Lewes' }
 ];
-const S = { base: 'streets', ground: 'cover', cx: {}, sp: null, s41: null, spSel: 0, lay: { des: true, aw: true, fz: false, cond: false, sp: false }, geo: null, g: null, d: null, focus: 'wood', pct: 3, view: 'opp', size: 6000, place: '', preset: null, res: null, live: null, busy: false, ref: '' };
+const S = { spf: { tier: 1, grp: '' }, tab: 'key', base: 'streets', ground: 'cover', cx: {}, sp: null, s41: null, spSel: 0, lay: { des: true, aw: true, fz: false, cond: false, sp: false }, geo: null, g: null, d: null, focus: 'wood', pct: 3, view: 'opp', size: 6000, place: '', preset: null, res: null, live: null, busy: false, ref: '' };
 const fmtHa = v => v >= 10 ? Math.round(v).toLocaleString('en-GB') : v.toFixed(1);
 const pctS = v => Math.round(v * 100) + '%';
 
@@ -251,7 +299,34 @@ function pal() {
 function mix(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
 
 /* ---- Map geometry: vector shapes in metres from the grid's NW corner, y down ---- */
-const cv = $('#cv'), ov = $('#ov'), fig = $('#fig');
+const cv = $('#cv'), ov = $('#ov'), stage = $('#stage'), lyr = $('#lyr'), dock = $('#dock');
+/* ---- View: css px per metre (k) and offset (tx, ty) of the square's NW corner. VR is the view last drawn ---- */
+const V = { k: 0, tx: 0, ty: 0, k0: 0, user: false }; let VR = { k: 0, tx: 0, ty: 0 };
+const ssz = () => [stage.clientWidth, stage.clientHeight], phone = () => stage.clientWidth < 760, full = () => stage.classList.contains('full');
+function freeRect() {
+  const [W, H] = ssz(), shut = dock.classList.contains('closed'), top = ($('#chip').offsetHeight || 0) + 20;
+  if (phone()) return [0, top, W, H - dock.offsetHeight - 8];
+  return [0, top, W - (shut ? 0 : dock.offsetWidth + 24), H];
+}
+function fitView() {
+  const g = S.g; if (!g) return; const [x0, y0, x1, y1] = freeRect(), pad = phone() ? 14 : 36, w = Math.max(80, x1 - x0 - 2 * pad), h = Math.max(80, y1 - y0 - 2 * pad);
+  V.k = V.k0 = Math.min(w, h) / g.size; V.tx = x0 + pad + (w - g.size * V.k) / 2; V.ty = y0 + pad + (h - g.size * V.k) / 2; V.user = false;
+}
+const kLim = k => Math.min(Math.max(k, V.k0 * .45), Math.max(V.k0 * 6, 1.4));
+function clampPan() { const g = S.g, [W, H] = ssz(), sw = g.size * V.k, m = 90; V.tx = Math.min(W - m, Math.max(m - sw, V.tx)); V.ty = Math.min(H - m, Math.max(m - sw, V.ty)); }
+let rT = 0, lastR = 0;
+function preview() {
+  if (!S.g || !VR.k) return; clampPan(); const a = V.k / VR.k;
+  lyr.style.transform = `matrix(${a},0,0,${a},${V.tx - a * VR.tx},${V.ty - a * VR.ty})`; drawFixed();
+  clearTimeout(rT); const now = performance.now();
+  if (now - lastR > 420) { lastR = now; requestAnimationFrame(() => drawMap()); } else rT = setTimeout(() => { lastR = performance.now(); drawMap(); }, 130);
+}
+function zoomAt(sx, sy, f) { if (!V.k) return; const nk = kLim(V.k * f), a = nk / V.k; V.tx = sx - (sx - V.tx) * a; V.ty = sy - (sy - V.ty) * a; V.k = nk; V.user = true; preview(); }
+function zoomTo(x0, y0, x1, y1, maxK) { // fit a box in metres into the free area
+  const [a, b, c, d] = freeRect(), pad = 50, w = Math.max(10, x1 - x0), h = Math.max(10, y1 - y0);
+  V.k = kLim(Math.min((c - a - 2 * pad) / w, (d - b - 2 * pad) / h, maxK || 1e9)); V.tx = (a + c) / 2 - (x0 + x1) / 2 * V.k; V.ty = (b + d) / 2 - (y0 + y1) / 2 * V.k; V.user = true; clampPan(); drawMap();
+}
+function hint(t) { const h = $('#hint'); h.textContent = t; h.hidden = false; clearTimeout(S.hintT); S.hintT = setTimeout(() => h.hidden = true, 1600); }
 function ringsPath(rings, it) {
   const p = new Path2D();
   for (const r0 of rings) { const r = it ? NRE.chaikin(r0, it) : r0; p.moveTo(r[0], r[1]); for (let i = 2; i < r.length; i += 2) p.lineTo(r[i], r[i + 1]); p.closePath(); }
@@ -315,11 +390,13 @@ function haloStroke(cx, p, bg, col, dash, lw, px) {
 }
 function drawMap() {
   const r = S.res, g = S.g; if (!r || !S.geo) return;
-  const W = fig.clientWidth; if (!W) return;
-  const dpr = Math.min(3, Math.max(2, devicePixelRatio || 1)); cv.width = cv.height = Math.round(W * dpr);
-  const cx = cv.getContext('2d'), s = cv.width / g.size, px = 1 / s, P = pal(), v = S.view, netView = v === 'now' || v === 'after';
+  const [W, H] = ssz(); if (!W || !H) return; if (!V.k) fitView();
+  VR = { k: V.k, tx: V.tx, ty: V.ty }; lyr.style.transform = ''; drawBase();
+  const dpr = Math.min(2.5, Math.max(1.5, devicePixelRatio || 1)); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  const cx = cv.getContext('2d'), s = dpr * VR.k, px = 1 / s, P = pal(), v = S.view, netView = v === 'now' || v === 'after';
   const net = v === 'after' ? r.net2 : r.net1, fade = c => netView ? mix(c, P.bg, .55) : c, d = dpr; // d: device pixels per css pixel
-  cx.setTransform(s, 0, 0, s, 0, 0); cx.lineJoin = 'round'; cx.lineCap = 'round';
+  cx.setTransform(s, 0, 0, s, dpr * VR.tx, dpr * VR.ty); cx.lineJoin = 'round'; cx.lineCap = 'round';
+  cx.save(); cx.beginPath(); cx.rect(0, 0, g.size, g.size); cx.clip();
   const u = d * px; // one css pixel, in metres
   const onMap = S.base !== 'off', A = onMap ? .78 : 1;
   const GL = S.ground !== 'cover' ? S.cx[S.ground] : null;
@@ -379,7 +456,7 @@ function drawMap() {
   if (S.lay.sp && S.sp && S.sp.pts) {
     const sel = S.spSel, bg = css(P.bg);
     for (const pass of [0, 1]) for (const q of S.sp.pts) {
-      const sp = S.s41 && S.s41.get(q.k); if (!sp) continue; const on = !sel || sel === q.k; if ((pass === 1) !== (on && !!sel)) continue;
+      const sp = S.s41 && S.s41.get(q.k); if (!sp || (q.k !== sel && !spShown(q.k))) continue; const on = !sel || sel === q.k; if ((pass === 1) !== (on && !!sel)) continue;
       const col = css(P.sp[sp.g] || P.sp.Other), rr = (sel === q.k ? 4.6 : 3.4) * u;
       cx.globalAlpha = on ? 1 : .18; cx.beginPath(); cx.arc(q.x, q.y, rr, 0, 6.2832);
       if (q.u > 250 || q.u < 0) { cx.lineWidth = 2.6 * u; cx.strokeStyle = bg; cx.stroke(); cx.lineWidth = 1.4 * u; cx.strokeStyle = col; cx.stroke(); }
@@ -387,27 +464,43 @@ function drawMap() {
     }
     cx.globalAlpha = 1;
   }
-  drawOverlay(W);
+  cx.restore();
+  // beyond the study square: a veil over the basemap, then the frame
+  cx.beginPath(); cx.rect(-1e6, -1e6, 2e6 + g.size, 2e6 + g.size); cx.rect(0, 0, g.size, g.size);
+  if (onMap) { cx.fillStyle = css(P.bg); cx.globalAlpha = .42; cx.fill('evenodd'); cx.globalAlpha = 1; }
+  const fr = new Path2D(); fr.rect(0, 0, g.size, g.size); haloStroke(cx, fr, css(P.bg), css(P.ink), [], 1.6, u);
+  drawOverlay(W, H); drawFixed();
 }
-function drawOverlay(W) {
-  const r = S.res, g = S.g, k = W / g.W; let s = '';
+function drawOverlay(W, H) {
+  const r = S.res, g = S.g, k = VR.k * g.cell, X = m => VR.tx + m * VR.k, Y = m => VR.ty + m * VR.k; let s = '';
   const ink = 'var(--ink)';
   if (S.view === 'opp') {
     for (const l of r.chosen) {
-      const raw = [...l.halves[0]].reverse().concat(l.halves[1]).map(i => [(i % g.W + .5) * k, (((i / g.W) | 0) + .5) * k]);
+      const raw = [...l.halves[0]].reverse().concat(l.halves[1]).map(i => [VR.tx + (i % g.W + .5) * k, VR.ty + (((i / g.W) | 0) + .5) * k]);
       const pts = NRE.chaikinOpen(raw, 2).map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1));
       s += `<polyline points="${pts.join(' ')}" fill="none" stroke="var(--bg)" stroke-width="3.4" stroke-linejoin="round" opacity=".8"/><polyline points="${pts.join(' ')}" fill="none" stroke="${ink}" stroke-width="3.2" stroke-dasharray="0.1 6" stroke-linecap="round" stroke-linejoin="round"/>`;
     }
-    const rr = W < 520 ? 10 : 12;
+    const rr = 12;
     for (const o of r.sites) {
-      const x = (o.cx + .5) * k, y = (o.cy + .5) * k;
-      s += `<circle cx="${x}" cy="${y}" r="${rr}" fill="var(--bg)" stroke="#CD8161" stroke-width="2"/><text x="${x}" y="${y + 4.5}" text-anchor="middle" font-size="${W < 520 ? 12 : 13}" font-weight="600" fill="${ink}">${o.letter}</text>`;
+      const x = VR.tx + (o.cx + .5) * k, y = VR.ty + (o.cy + .5) * k;
+      s += `<circle cx="${x}" cy="${y}" r="${rr}" fill="var(--bg)" stroke="#CD8161" stroke-width="2"/><text x="${x}" y="${y + 4.5}" text-anchor="middle" font-size="13" font-weight="600" fill="${ink}">${o.letter}</text>`;
     }
   }
-  const km = 1000 / g.size * W, bx = W - 1000 / g.size * W - 20, by = W - 16;
-  s += `<rect x="${bx - 6}" y="${by - 24}" width="${km + 30}" height="32" fill="var(--bg)" opacity=".85"/><line x1="${bx}" y1="${by}" x2="${bx + km}" y2="${by}" stroke="${ink}" stroke-width="2"/><line x1="${bx}" y1="${by - 5}" x2="${bx}" y2="${by + 1}" stroke="${ink}"/><line x1="${bx + km}" y1="${by - 5}" x2="${bx + km}" y2="${by + 1}" stroke="${ink}"/><text x="${bx}" y="${by - 9}" font-size="12" fill="${ink}">1 km</text>`;
-  s += `<rect x="${W - 34}" y="8" width="26" height="34" fill="var(--bg)" opacity=".85"/><path d="M${W - 21} 14 l6 14 h-12z" fill="${ink}"/><text x="${W - 21}" y="40" text-anchor="middle" font-size="11" font-weight="600" fill="${ink}">N</text>`;
-  ov.setAttribute('viewBox', `0 0 ${W} ${W}`); ov.innerHTML = s;
+  ov.setAttribute('viewBox', `0 0 ${W} ${H}`); ov.innerHTML = s;
+  // arrows on the frame to move the square (live copy only)
+  let e = '';
+  if (S.live !== false) for (const [d, x, y, t] of [['n', X(g.size / 2), Y(0) - 24, '↑'], ['s', X(g.size / 2), Y(g.size) + 24, '↓'], ['w', X(0) - 24, Y(g.size / 2), '←'], ['e', X(g.size) + 24, Y(g.size / 2), '→']])
+    if (x > 24 && y > 24 && x < W - 24 && y < H - 24) e += `<button type="button" class="edge" data-v="${d}" style="left:${x}px;top:${y}px" aria-label="Move the square ${{ n: 'north', s: 'south', w: 'west', e: 'east' }[d]}">${t}</button>`;
+  $('#edges').innerHTML = e;
+}
+// scale bar and north arrow follow the live view, not the drawn one
+function drawFixed() {
+  const [W, H] = ssz(), fx = $('#fx'); if (!V.k) return; const ink = 'var(--ink)';
+  const want = 110 / V.k, nice = [20, 50, 100, 200, 250, 500, 1000, 2000, 5000, 10000].reduce((a, b) => Math.abs(b - want) < Math.abs(a - want) ? b : a), len = nice * V.k;
+  const x = 14, y = phone() ? 92 : 30 + ($('#chip').offsetHeight || 0), lab = nice >= 1000 ? nice / 1000 + ' km' : nice + ' m';
+  let s = `<rect x="${x - 6}" y="${y - 18}" width="${len + 60}" height="28" fill="var(--bg)" opacity=".85"/><line x1="${x}" y1="${y}" x2="${x + len}" y2="${y}" stroke="${ink}" stroke-width="2"/><line x1="${x}" y1="${y - 5}" x2="${x}" y2="${y + 1}" stroke="${ink}"/><line x1="${x + len}" y1="${y - 5}" x2="${x + len}" y2="${y + 1}" stroke="${ink}"/><text x="${x + len + 6}" y="${y + 4}" font-size="12" fill="${ink}">${lab}</text>`;
+  const nx = x + len + 52; s += `<path d="M${nx} ${y - 14} l5 12 h-10z" fill="${ink}"/><text x="${nx}" y="${y + 9}" text-anchor="middle" font-size="10" font-weight="600" fill="${ink}">N</text>`;
+  fx.setAttribute('viewBox', `0 0 ${W} ${H}`); fx.innerHTML = s;
 }
 const bm = $('#bm'), tiles = new Map();
 const BASES = {
@@ -429,19 +522,19 @@ function tile(url) {
 function fadeBase() { const v = +$('#fade').value / 100; bm.style.opacity = v; bm.style.filter = `saturate(${(.55 + .45 * v).toFixed(2)})`; $('#fadeL').hidden = S.base === 'off'; }
 function drawBase() {
   fadeBase();
-  const g = S.g, W = fig.clientWidth; if (!g || !W) return;
-  const dpr = Math.min(3, Math.max(2, devicePixelRatio || 1)); bm.width = bm.height = Math.round(W * dpr);
+  const g = S.g, [W, H] = ssz(); if (!g || !W || !VR.k) return;
+  const dpr = Math.min(2.5, Math.max(1.5, devicePixelRatio || 1)); bm.width = Math.round(W * dpr); bm.height = Math.round(H * dpr);
   const cx = bm.getContext('2d'), B = BASES[S.base]; cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, bm.width, bm.height);
   $('#attr').textContent = B ? B.attr : ''; if (!B) return;
-  const s = bm.width / g.size, [lat0] = NRE.fromBNG(g.cx, g.cy), rad = Math.PI / 180;
-  const cor = [[g.x0, g.y0], [g.x0, g.y1], [g.x1, g.y0], [g.x1, g.y1]].map(([e, n]) => NRE.fromBNG(e, n));
-  let z = Math.max(10, Math.min(18, Math.ceil(Math.log2(156543.03 * Math.cos(lat0 * rad) * s / 1.45)))), n, X0, X1, Y0, Y1;
+  const s = dpr * VR.k, rad = Math.PI / 180, mx = X => (X - VR.tx) / VR.k, my = Y => (Y - VR.ty) / VR.k;
+  const cor = [[0, 0], [W, 0], [0, H], [W, H]].map(([X, Y]) => NRE.fromBNG(g.x0 + mx(X), g.y1 - my(Y))), lat0 = cor[0][0];
+  let z = Math.max(6, Math.min(19, Math.ceil(Math.log2(156543.03 * Math.cos(lat0 * rad) * s / 1.45)))), n, X0, X1, Y0, Y1;
   for (;; z--) {
     n = 2 ** z; const xs = cor.map(([la, lo]) => (lo + 180) / 360 * n), ys = cor.map(([la]) => (1 - Math.log(Math.tan(la * rad) + 1 / Math.cos(la * rad)) / Math.PI) / 2 * n);
     X0 = Math.floor(Math.min(...xs)); X1 = Math.floor(Math.max(...xs)); Y0 = Math.floor(Math.min(...ys)); Y1 = Math.floor(Math.max(...ys));
-    if ((X1 - X0 + 1) * (Y1 - Y0 + 1) <= 120 || z <= 10) break;
+    if ((X1 - X0 + 1) * (Y1 - Y0 + 1) <= 160 || z <= 6) break;
   }
-  const at = (X, Y) => { const lo = X / n * 360 - 180, la = Math.atan(Math.sinh(Math.PI * (1 - 2 * Y / n))) / rad, [e, nn] = NRE.toBNG(la, lo); return [(e - g.x0) * s, (g.y1 - nn) * s]; };
+  const at = (X, Y) => { const lo = X / n * 360 - 180, la = Math.atan(Math.sinh(Math.PI * (1 - 2 * Y / n))) / rad, [e, nn] = NRE.toBNG(la, lo); return [(e - g.x0) * s + dpr * VR.tx, (g.y1 - nn) * s + dpr * VR.ty]; };
   for (let X = X0; X <= X1; X++) for (let Y = Y0; Y <= Y1; Y++) {
     const t = tile(B.url(z, X, Y)); if (!t.ok) continue;
     const a = at(X, Y), b = at(X + 1, Y), c = at(X, Y + 1);
@@ -449,7 +542,7 @@ function drawBase() {
   }
 }
 function syncBase() { for (const b of document.querySelectorAll('#base button')) b.setAttribute('aria-pressed', String(b.dataset.v === S.base)); }
-const ro = new ResizeObserver(() => { drawBase(); drawMap(); }); ro.observe(fig);
+const ro = new ResizeObserver(() => { if (!S.g) return; if (!V.user) fitView(); dockVars(); drawMap(); }); ro.observe(stage);
 
 function legend() {
   const P = pal(), nm = S.res.fc.name, one = c => `<i style="background:${css(c)}"></i>`, many = a => `<i class="rp">${a.map(c => `<b style="background:${css(c)}"></b>`).join('')}</i>`;
@@ -458,21 +551,24 @@ function legend() {
   if (S.view === 'opp') it = [[one(P.core), 'Existing ' + nm + ' (priority habitat)'], [one(P.pick), 'New habitat sites'], [many(P.z), 'Opportunity, lower to higher'], [many([P.grp[1], P.grp[2], P.grp[3], P.grp[4]]), 'Other priority habitat']];
   else if (S.view === 'cover') it = [[one(P.core), 'Priority ' + nm], [many([P.grp[1], P.grp[2], P.grp[3], P.grp[4]]), 'Other priority habitat'], ...[1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 13].map(c => [one(P.lc[c]), NRE.LE[c]])];
   else it = [[one(P.net), 'Largest ' + nm + ' network'], [one(P.netz), 'Its reach'], [one(P.oth), 'Other networks'], [one(P.othz), 'Their reach']].concat(S.view === 'after' ? [[one(P.pick), 'New habitat']] : []);
-  if (S.view === 'opp') it.push([line('var(--ink)', '0.1 6', 3.2, 1), 'Least-cost joining route (dotted)']);
+  it.unshift(['h', { opp: 'Opportunities', now: 'Networks now', after: 'Networks after', cover: 'Habitats' }[S.view]]);
+  if (S.view === 'opp') it.push([line('var(--ink)', '0.1 6', 3.2, 1), 'Least-cost joining route (dotted)'], [`<svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="var(--bg)" stroke="#CD8161" stroke-width="1.6"/></svg>`, 'Site letter (A is the best)']);
+  it.push(['h', 'Boundaries'], [line('var(--ink)', '', 2), 'Study square']);
   if (S.lay.des) it.push([line('var(--ink)', '', 1.8), 'Designated site boundary (solid line)']);
   if (S.lay.aw) it.push([`<svg width="22" height="8" aria-hidden="true"><rect width="22" height="8" fill="${css(P.core)}"/>${[3, 9, 15].map(x => `<circle cx="${x}" cy="4" r="1.3" fill="${css(P.aw)}"/>`).join('')}</svg>`, 'Ancient woodland']);
   if (S.lay.fz) it.push([line(css(P.fz), '', 1.6) + line(css(P.fz), '5 4', 1.4), 'Flood zones 3 and 2']);
   const GL = S.ground !== 'cover' && S.cx[S.ground];
-  if (GL) { const C = NRE.CTX[S.ground]; it.push(...[...GL.cov.keys()].sort((a, b) => a - b).map(c => [one(P.ctx[S.ground][c]), C.title + ': ' + C.classes[c]])); }
-  if (S.lay.cond && S.cx.cond) { const C = NRE.CTX.cond; it.push(...[...new Set(S.cx.cond.items.map(o => o.c))].sort().map(c => [`<i style="background:repeating-linear-gradient(-45deg,${css(P.cond[c])} 0 1.5px,transparent 1.5px 4px);border:1.5px solid ${css(P.cond[c])}"></i>`, 'SSSI ' + C.classes[c].toLowerCase()])); }
-  if (S.lay.sp && S.sp && S.sp.pts && S.s41) { const gs = [...new Set(S.sp.pts.map(q => (S.s41.get(q.k) || {}).g).filter(Boolean))].sort((a, b) => NRE.SPG.indexOf(a) - NRE.SPG.indexOf(b)); it.push(...gs.map(gn => [`<span class="dot" style="background:${css(P.sp[gn])}"></span>`, 'Priority ' + gn.toLowerCase()]), [`<span class="dot" style="border:1.5px solid var(--mute)"></span>`, 'Hollow: location approximate (over 250 m) or not stated']); }
-  $('#legend').innerHTML = it.map(([sw, t]) => `<span>${sw}${esc(t)}</span>`).join('');
+  if (GL) { const C = NRE.CTX[S.ground]; it.push(['h', C.title]); it.push(...[...GL.cov.keys()].sort((a, b) => a - b).map(c => [one(P.ctx[S.ground][c]), C.classes[c]])); }
+  if (S.lay.cond && S.cx.cond) { const C = NRE.CTX.cond; it.push(['h', 'SSSI condition']); it.push(...[...new Set(S.cx.cond.items.map(o => o.c))].sort().map(c => [`<i style="background:repeating-linear-gradient(-45deg,${css(P.cond[c])} 0 1.5px,transparent 1.5px 4px);border:1.5px solid ${css(P.cond[c])}"></i>`, C.classes[c]])); }
+  if (S.lay.sp && S.sp && S.sp.pts && S.s41) { it.push(['h', 'Priority species: ' + spFilterLabel().toLowerCase()]); const gs = [...new Set(S.sp.pts.filter(q => spShown(q.k) || q.k === S.spSel).map(q => (S.s41.get(q.k) || {}).g).filter(Boolean))].sort((a, b) => NRE.SPG.indexOf(a) - NRE.SPG.indexOf(b)); it.push(...gs.map(gn => [`<span class="dot" style="background:${css(P.sp[gn])}"></span>`, gn]), [`<span class="dot" style="border:1.5px solid var(--mute)"></span>`, 'Hollow: location approximate (over 250 m) or not stated']); }
+  if (!S.lay.sp) it.push(['h', 'Species'], ['', 'Turn on Priority species in Layers, or pick one in the Species tab.']);
+  $('#legend').innerHTML = it.map(([sw, t]) => sw === 'h' ? `<h5>${esc(t)}</h5>` : `<span>${sw}${esc(t)}</span>`).join('');
 }
 
 /* ---- Panel ---- */
 function panel() {
   const r = S.res, b = r.before, a = r.after, nm = r.fc.name;
-  let h = `<p class="lab">${esc(S.place)} · ${esc(S.ref)}</p>`;
+  let h = `<p class="lab" style="color:var(--mute)">${esc(S.place)} · ${esc(S.ref)}</p>`;
   if (b.ha < 5) {
     h += `<div class="big">${fmtHa(b.ha)} ha</div><p class="sub">of mapped ${esc(nm)} priority habitat in this square.</p><p class="warn">Too little to build a network from. Try another habitat, a bigger square or a nearby place.</p>`;
   } else {
@@ -487,8 +583,9 @@ function panel() {
       </div>`;
   }
   h += `<div class="budget"><label class="lab" for="pct">Land budget: ${S.pct}% of the square, about ${fmtHa(r.landHa * S.pct / 100)} ha</label><input id="pct" type="range" min="1" max="10" step="1" value="${S.pct}"></div>`;
-  if (r.sites.length) h += `<ul class="sites">` + r.sites.map(o => `<li><b>${o.letter}</b><span>${esc(action(o).short)}</span><span class="ha">${fmtHa(o.ha)} ha</span></li>`).join('') + `</ul><p class="cap" style="margin-top:8px">Sites are lettered by value. Full detail in the brief below.</p>`;
+  if (r.sites.length) h += `<ul class="sites">` + r.sites.map((o, i) => `<li><button type="button" data-site="${i}"><b>${o.letter}</b><span>${esc(action(o).short)}</span><span class="ha">${fmtHa(o.ha)} ha</span></button></li>`).join('') + `</ul><p class="cap" style="margin-top:8px">Sites are lettered by value. Tap one to zoom to it. Full detail in the brief below the map.</p>`;
   $('#panel').innerHTML = h;
+  $('#chip').innerHTML = b.ha < 5 ? `<b>${esc(S.place)}</b> · too little ${esc(nm)} here to plan a network` : `<b>${esc(S.place)}</b> · ${esc(nm)}: <b>${b.nets} → ${a.nets}</b> networks with ${S.pct}% new habitat`;
   $('#pct').addEventListener('input', e => { S.pct = +e.target.value; $('#pct').previousElementSibling.textContent = `Land budget: ${S.pct}% of the square, about ${fmtHa(S.res.landHa * S.pct / 100)} ha`; clearTimeout(S.t); S.t = setTimeout(() => compute(true), 250); });
 }
 
@@ -560,10 +657,12 @@ function brief() {
   better.push(`Survey the existing ${nm} patches for condition: small, isolated ones gain most from better management.`);
   H.push(`<h4>Better: what to improve first</h4><ul>${better.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`); T.push('BETTER', ...better.map(x => '- ' + x), '');
   if (S.sp && S.sp.pri && S.s41 && S.sp.pri.length) {
-    const top = S.sp.pri.slice().sort((a, b) => b.c - a.c), byG = {}; for (const o of top) { const t = S.s41.get(o.k); (byG[t.g] = byG[t.g] || []).push(t.v || t.n); }
+    const top = S.sp.pri.slice().sort((a, b) => tierOf(a.k) - tierOf(b.k) || b.c - a.c), thr = top.filter(o => tierOf(o.k) === 1), byG = {};
+    const tag = k => { const t = S.s41.get(k); return t.r ? ` (${t.r.replace('(PE)', '')}${t.b === 'R' ? ', red-listed' : ''})` : t.b === 'R' ? ' (red-listed)' : ''; };
+    for (const o of thr) { const t = S.s41.get(o.k); (byG[t.g] = byG[t.g] || []).push((t.v || t.n) + tag(o.k)); }
     const lines = NRE.SPG.filter(gn => byG[gn]).map(gn => `${gn}: ${byG[gn].slice(0, 6).join(', ')}${byG[gn].length > 6 ? ` and ${byG[gn].length - 6} more` : ''}`);
-    const near = r.sites.map(o => [o.letter, nearSpecies(o, 500).slice(0, 4)]).filter(x => x[1].length).map(([l, a]) => `Near site ${l}: ${a.join(', ')}`);
-    const intro = `${top.length} priority species have been recorded in the square since 2000. Design the new habitat with them in mind, and ask the records centre for the full picture.`;
+    const near = r.sites.map(o => [o.letter, nearSpecies(o, 500, true).slice(0, 4)]).filter(x => x[1].length).map(([l, a]) => `Near site ${l}: ${a.join(', ')}`);
+    const intro = `${top.length} priority species have been recorded in the square since 2000, ${thr.length} of them threatened in Britain or England. The threatened ones are listed here, with their Red List category (VU vulnerable, EN endangered, CR critically endangered). Design the new habitat with them in mind, and ask the records centre for the full picture.`;
     H.push(`<h4>Species to design for</h4><p>${esc(intro)}</p><ul>${lines.concat(near).map(x => `<li>${esc(x)}</li>`).join('')}</ul>`); T.push('SPECIES TO DESIGN FOR', intro, ...lines.concat(near).map(x => '- ' + x), '');
   }
   H.push(`<h4>Design principles</h4><ul>${PRINCIPLES[S.focus].map(x => `<li>${esc(x)}</li>`).join('')}</ul>`); T.push('DESIGN PRINCIPLES', ...PRINCIPLES[S.focus].map(x => '- ' + x), '');
@@ -639,9 +738,9 @@ async function liveSpecies(g) {
       const batches = []; let cur = [], sum = 0;
       for (const [k, c] of pri.slice().sort((a, b) => a[1] - b[1])) { if (c >= 280) { batches.push([k]); continue; } if (sum + c > 280 && cur.length) { batches.push(cur); cur = []; sum = 0; } cur.push(k); sum += c; }
       if (cur.length) batches.push(cur);
-      const getJ = async url => { for (let t = 0; t < 5; t++) { const r = await fetch(url); if (r.status === 429 || r.status >= 500) { await new Promise(z => setTimeout(z, 800 * (t + 1) + Math.random() * 400)); continue; } if (!r.ok) throw new Error(r.status); return r.json(); } throw new Error('busy'); };
+      const getJ = async url => { for (let t = 0; t < 7; t++) { let r; try { r = await fetch(url); } catch { r = { status: 599 }; } if (r.status === 429 || r.status >= 500) { await new Promise(z => setTimeout(z, 900 * (t + 1) + Math.random() * 600)); continue; } if (!r.ok) throw new Error(r.status); return r.json(); } throw new Error('busy'); };
       let ix = 0, done = 0, failed = 0; const prog = () => { S.sp = { loading: true, msg: `Found ${pri.length} priority species among ${keys.size.toLocaleString('en-GB')}. Mapping their records: ${Math.round(done / batches.length * 100)}%…` }; spPanel(); }; prog();
-      await Promise.all(Array.from({ length: 3 }, async () => { while (ix < batches.length) { const ks = batches[ix++]; if (tok !== S.spTok) return;
+      await Promise.all(Array.from({ length: 2 }, async () => { while (ix < batches.length) { const ks = batches[ix++]; if (tok !== S.spTok) return;
         try { let o = 0, j; do { j = await getJ(NRE.gbifPointsUrl(g, ks, o)); first.pts.push(...NRE.spPoints(g, j.results || [])); o += 300; } while (!j.endOfRecords && ks.length > 1 && o < 600); } catch { failed++; }
         done++; prog(); } }));
       first.failed = failed;
@@ -650,32 +749,63 @@ async function liveSpecies(g) {
     setSp(first);
   } catch (e) { if (tok === S.spTok) { S.sp = { error: 'Species records could not be fetched from GBIF here. They load on the hosted copy.' }; spPanel(); } }
 }
-function spPanel() {
-  const el = $('#spp'), sp = S.sp; el.hidden = !sp; if (!sp) return;
-  if (sp.loading) { el.innerHTML = `<p class="lab">Species</p><p class="cap">${esc(sp.msg || 'Fetching species records from GBIF…')}</p>`; return; }
-  if (sp.error) { el.innerHTML = `<p class="lab">Species</p><p class="cap">${esc(sp.error)}</p>`; return; }
-  const P = pal(), gs = Object.entries(sp.groups).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]), mx = gs.length ? gs[0][1] : 1, f = v => v.toLocaleString('en-GB');
-  let h = `<p class="lab">Species recorded here since 2000</p><div class="big">${f(sp.nsp)} <span>species</span></div><p class="sub">from ${f(sp.total)} records shared through GBIF by recording schemes, records centres and iNaturalist.</p>`;
-  h += gs.map(([k, v]) => `<div class="gb"><span>${esc(k)}</span><b style="width:${Math.max(2, v / mx * 100).toFixed(1)}%;background:${css(P.sp[k])}"></b><em>${f(v)}</em></div>`).join('') + '<p class="cap" style="margin:4px 0 0">Records by group.</p>';
-  h += '<div style="border-top:.5px solid var(--ink);margin-top:14px;padding-top:10px">';
-  if (sp.failed) h += `<p class="cap">GBIF was busy, so records for some species may be missing. Reload the area to try again.</p>`;
-  if (!S.s41) h += '<p class="lab">Priority species</p><p class="cap">The Section 41 priority species list is not loaded in this copy.</p>';
-  else {
-    const pri = sp.pri.slice().sort((a, b) => b.c - a.c);
-    h += `<p class="lab">${pri.length} priority species</p><p class="cap">Section 41 species of principal importance in England. Tap one to find it on the map.</p><div class="spl">`;
-    for (const gn of NRE.SPG) {
-      const list = pri.filter(o => S.s41.get(o.k).g === gn); if (!list.length) continue;
-      h += `<h5><span class="dot" style="background:${css(P.sp[gn])}"></span>${esc(gn)} · ${list.length}</h5>` + list.map(o => { const t = S.s41.get(o.k); return `<button type="button" data-k="${o.k}" aria-pressed="${S.spSel === o.k}"><span style="color:var(--ink)">${esc(t.v || t.n)}${t.v ? ` <i>${esc(t.n)}</i>` : ''}</span><span>${f(o.c)} rec${o.last ? ' · ' + o.last : ''}</span></button>`; }).join('');
-    }
-    h += '</div>';
-  }
-  el.innerHTML = h + '</div>';
+/* threat tiers: 1 threatened (GB or England Red List VU, EN, CR, or birds red-listed), 2 near threatened or amber, 3 other priority species */
+const RLN = { NT: 'Near threatened', VU: 'Vulnerable', EN: 'Endangered', CR: 'Critically endangered', 'CR(PE)': 'Critically endangered (possibly extinct)', RE: 'Regionally extinct', EX: 'Extinct' };
+function tierOf(k) { const t = S.s41 && S.s41.get(k); if (!t) return 3; return /^(VU|EN|CR|RE|EX)/.test(t.r || '') || t.b === 'R' ? 1 : t.r === 'NT' || t.b === 'A' ? 2 : 3; }
+function badges(k) { const t = S.s41.get(k), T = tierOf(k), a = []; if (t.r) a.push(`<span class="rl t${T}" title="${esc(RLN[t.r] || t.r)} (Red List)">${esc(t.r.replace('(PE)', ''))}</span>`); if (t.b) a.push(`<span class="rl t${t.b === 'R' ? 1 : 2}" title="Birds of Conservation Concern ${t.b === 'R' ? 'red' : 'amber'} list">${t.b === 'R' ? 'Red' : 'Amber'}</span>`); return a.join(''); }
+function statusText(k) { const t = S.s41.get(k), a = []; if (t.r) a.push(RLN[t.r] || t.r); if (t.b) a.push((t.b === 'R' ? 'red' : 'amber') + '-listed bird'); return a.join(', ') || 'priority species'; }
+const spShown = k => tierOf(k) <= S.spf.tier && (!S.spf.grp || (S.s41.get(k) || {}).g === S.spf.grp);
+const spFilterLabel = () => ['', 'Threatened', 'Threatened or near threatened', 'All priority species'][S.spf.tier] + (S.spf.grp ? ' ' + S.spf.grp.toLowerCase() : '');
+function spDock() {
+  const f = $('#spf'), l = $('#spl'), sp = S.sp;
+  if (!sp || sp.loading || sp.error) { f.innerHTML = `<p class="cap">${esc(!sp ? 'No species data yet.' : sp.loading ? (sp.msg || 'Fetching species records from GBIF…') : sp.error)}</p>`; l.innerHTML = ''; return; }
+  if (!S.s41) { f.innerHTML = '<p class="cap">The priority species list is not loaded in this copy.</p>'; l.innerHTML = ''; return; }
+  const P = pal(), pri = sp.pri, n = t => pri.filter(o => tierOf(o.k) <= t).length, grps = NRE.SPG.filter(g => pri.some(o => S.s41.get(o.k).g === g && tierOf(o.k) <= S.spf.tier));
+  f.innerHTML = `<label class="lab" for="spt">Level of threat</label><select class="sel" id="spt">
+      <option value="1"${S.spf.tier === 1 ? ' selected' : ''}>Threatened in Britain or England (${n(1)})</option>
+      <option value="2"${S.spf.tier === 2 ? ' selected' : ''}>Threatened or near threatened (${n(2)})</option>
+      <option value="3"${S.spf.tier === 3 ? ' selected' : ''}>All priority species (${n(3)})</option></select>
+    <label class="lab" for="spg" style="margin-top:10px;display:block">Group</label><select class="sel" id="spg"><option value="">All groups</option>${grps.map(g => `<option${S.spf.grp === g ? ' selected' : ''}>${esc(g)}</option>`).join('')}</select>
+    <div class="tog" style="margin-top:10px"><button type="button" id="spon" aria-pressed="${!!S.lay.sp}">Show on map</button></div>`;
+  const vis = pri.filter(o => spShown(o.k)).sort((a, b) => tierOf(a.k) - tierOf(b.k) || b.c - a.c);
+  l.innerHTML = (vis.length ? '' : '<p class="cap" style="margin-top:10px">None recorded at this level. Widen the filter.</p>') + vis.map(o => { const t = S.s41.get(o.k);
+    return `<button type="button" data-k="${o.k}" aria-pressed="${S.spSel === o.k}"><span class="dot" style="background:${css(P.sp[t.g])}"></span><span>${esc(t.v || t.n)}${badges(o.k)}${t.v ? `<br><i>${esc(t.n)}</i>` : ''}</span><span class="n">${o.mapped ? o.mapped + (o.mapped >= 300 && o.c > o.mapped ? '+' : '') + ' on map' : 'not mapped'}</span></button>`; }).join('');
 }
-function nearSpecies(o, m) {
+function spPanel() {
+  spDock();
+  const el = $('#spp'), sp = S.sp; if (!sp) { el.innerHTML = ''; return; }
+  if (sp.loading || sp.error) { el.innerHTML = `<h2>Species in this square</h2><p class="cap" style="margin-top:8px">${esc(sp.msg || sp.error || 'Fetching species records from GBIF…')}</p>`; return; }
+  const P = pal(), gs = Object.entries(sp.groups).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]), mx = gs.length ? gs[0][1] : 1, f = v => v.toLocaleString('en-GB');
+  let h = `<div class="datag"><div><h2>Species in this square</h2><div class="big" style="margin-top:14px">${f(sp.nsp)} <span>species</span></div><p class="sub">recorded since 2000, from ${f(sp.total)} records shared through GBIF by recording schemes, records centres and iNaturalist.</p>`;
+  h += gs.map(([k, v]) => `<div class="gb"><span>${esc(k)}</span><b style="width:${Math.max(2, v / mx * 100).toFixed(1)}%;background:${css(P.sp[k])}"></b><em>${f(v)}</em></div>`).join('') + '<p class="cap" style="margin-top:6px">Records by group. No record is not an absence: these show where people have looked.</p>';
+  if (sp.failed) h += '<p class="cap">GBIF was busy, so records for some species may be missing. Reload the area to try again.</p>';
+  h += '</div><div>';
+  if (!S.s41) h += '<p class="cap">The priority species list is not loaded in this copy.</p>';
+  else {
+    const pri = sp.pri.slice().sort((a, b) => tierOf(a.k) - tierOf(b.k) || b.c - a.c), t1 = pri.filter(o => tierOf(o.k) === 1).length, t2 = pri.filter(o => tierOf(o.k) === 2).length;
+    h += `<h3 style="font-size:19px;margin:6px 0 4px">${pri.length} priority species, ${t1} of them threatened</h3><p class="cap">Section 41 species of principal importance in England, ordered by threat, then by number of records. ${t2} more are near threatened or amber-listed birds. Status from the GB and England Red Lists and Birds of Conservation Concern (JNCC). Tap a row to find it on the map.</p>
+    <div class="tabwrap"><table class="sptab stack"><thead><tr><th>Species</th><th>Group</th><th>Status</th><th class="n">Records</th><th class="n">Latest</th><th>Near sites</th></tr></thead><tbody>` +
+    pri.map(o => { const t = S.s41.get(o.k), near = S.res ? S.res.sites.filter(si => nearSpecies(si, 500).includes(t.v || t.n)).map(si => si.letter).join(' ') : '';
+      return `<tr data-k="${o.k}"><td data-l="Species"><span class="dot" style="background:${css(P.sp[t.g])};margin-right:6px"></span>${esc(t.v || t.n)}${t.v ? ` <i>${esc(t.n)}</i>` : ''}</td><td data-l="Group">${esc(t.g)}</td><td data-l="Status">${badges(o.k) || '<span class="cap">Not assessed or least concern</span>'}</td><td data-l="Records" class="n">${f(o.c)}</td><td data-l="Latest" class="n">${o.last || '—'}</td><td data-l="Near sites">${esc(near)}</td></tr>`; }).join('') + '</tbody></table></div>';
+  }
+  el.innerHTML = h + '</div></div>';
+}
+function selectSpecies(k, zoom) {
+  S.spSel = S.spSel === k ? 0 : k;
+  if (S.spSel) {
+    S.lay.sp = true; syncLay(); const t = S.s41.get(k), o = S.sp.pri.find(x => x.k === k);
+    $('#info').textContent = `${t.v || t.n}: ${statusText(k)}. ${o.mapped} record${o.mapped === 1 ? '' : 's'} on the map${o.mapped < o.c ? ` of ${o.c}` : ''}${o.last ? ', latest ' + o.last : ''}.`;
+    const pts = S.sp.pts.filter(q => q.k === k);
+    if (zoom && phone()) closeDock();
+    if (zoom && pts.length) { const xs = pts.map(q => q.x), ys = pts.map(q => q.y), pad = 250; zoomTo(Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) + pad, Math.max(...ys) + pad, V.k0 * 4); }
+  }
+  spDock(); drawMap(); legend();
+}
+function nearSpecies(o, m, thrFirst) {
   if (!S.sp || !S.sp.pts || !S.s41) return [];
   const g = S.g, x = (o.cx + .5) * g.cell, y = (o.cy + .5) * g.cell, c = new Map();
   for (const q of S.sp.pts) if (q.u >= 0 && q.u <= 250 && (q.x - x) ** 2 + (q.y - y) ** 2 <= m * m) c.set(q.k, (c.get(q.k) || 0) + 1);
-  return [...c].sort((a, b) => b[1] - a[1]).map(([k]) => { const t = S.s41.get(k); return t.v || t.n; });
+  return [...c].sort((a, b) => (thrFirst ? tierOf(a[0]) - tierOf(b[0]) : 0) || b[1] - a[1]).map(([k]) => { const t = S.s41.get(k); return t.v || t.n; });
 }
 async function loadBgs(k, quiet) {
   const g = S.g; if (S.cx[k] || S.bgsBusy?.[k]) return; (S.bgsBusy = S.bgsBusy || {})[k] = true;
@@ -696,17 +826,17 @@ function afterArea() { S.spSel = 0; loadBgs('rock', true); loadBgs('sup', true);
 function compute(keepView) {
   S.res = NRE.run(S.g, S.d, S.focus, S.pct); resMasks();
   S.ref = NRE.gridRef(S.g.cx, S.g.cy, 6);
-  $('#load').hidden = true; drawMap(); legend(); panel(); brief();
+  $('#load').hidden = true; panel(); if (!V.user) V.k = 0; drawMap(); legend(); brief();
 }
 function setPressed(sel, v) { for (const b of document.querySelectorAll(sel + ' button')) b.setAttribute('aria-pressed', String(b.dataset.v === String(v))); }
 function status(t) { $('#status').textContent = t; }
-function liveControls() { for (const b of document.querySelectorAll('#size button,#move button')) b.disabled = S.live === false; }
+function liveControls() { for (const b of document.querySelectorAll('#size button')) b.disabled = S.live === false; }
 
 async function loadPreset(id) {
   const p = PRESETS.find(x => x.id === id); status('Loading ' + p.name + '…');
   try {
     const j = await (await fetch('presets/' + id + '.json')).json(), g = NRE.makeGrid(j.e, j.n, j.size), M = g.W * g.H;
-    S.g = g; S.cx = {}; S.bgsBusy = {}; S.sp = null; S.spTok = null; S.d = { cls: NRE.unpack(j.cls, M), phi: NRE.unpack(j.phi, M), flags: NRE.unpack(j.flags, M), did: NRE.unpack(j.did, M), names: j.names }; setGeo(j.vec);
+    S.g = g; V.k = 0; S.cx = {}; S.bgsBusy = {}; S.sp = null; S.spTok = null; S.d = { cls: NRE.unpack(j.cls, M), phi: NRE.unpack(j.phi, M), flags: NRE.unpack(j.flags, M), did: NRE.unpack(j.did, M), names: j.names }; setGeo(j.vec);
     try { const c = await (await fetch('presets/' + id + '.ctx.json')).json(); for (const k of ['alc', 'peat', 'cond', 'rock', 'sup']) if (c[k]) setCtx(k, c[k]); await S.s41p; if (c.sp) setSp(c.sp); } catch {}
     S.place = j.name; S.preset = id; S.focus = j.focus; S.size = j.size; setPressed('#focus', S.focus); setPressed('#presets', id); setPressed('#size', S.size);
     compute(); spPanel(); afterArea(); status('Example area, saved from Natural England, Environment Agency and GBIF data in December 2026.');
@@ -740,7 +870,7 @@ async function liveLoad(e, n, name) {
     S.live = true; liveControls();
     if (!(L.le || []).length) { status(`No Living England data at ${name}. The engine covers England only.`); return; }
     status('Building the grid…'); await new Promise(r => setTimeout(r, 20));
-    S.d = NRE.rasterise(g, L); S.g = g; S.cx = {}; S.bgsBusy = {}; setGeo(NRE.vectorise(L, g)); S.place = name; S.preset = null; setPressed('#presets', '');
+    S.d = NRE.rasterise(g, L); S.g = g; V.k = 0; S.cx = {}; S.bgsBusy = {}; setGeo(NRE.vectorise(L, g)); S.place = name; S.preset = null; setPressed('#presets', '');
     for (const k of ['alc', 'peat', 'cond']) setCtx(k, NRE.vecLayer(k, C[k], g));
     compute(); afterArea(); liveSpecies(g); status(`Live data for ${name}, ${(bytes / 1048576).toFixed(1)} MB from Natural England and the Environment Agency. Geology (BGS) and species (GBIF) follow below.`);
   } catch (err) {
@@ -769,8 +899,8 @@ $('#presets').addEventListener('click', e => { const b = e.target.closest('butto
 $('#focus').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !S.g) return; S.focus = b.dataset.v; S.lay.aw = S.focus === 'wood'; S.lay.fz = S.focus === 'wet'; syncLay(); setPressed('#focus', S.focus); compute(); });
 $('#view').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !S.res) return; S.view = b.dataset.v; setPressed('#view', S.view); drawMap(); legend(); });
 $('#size').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !S.g || b.disabled) return; S.size = +b.dataset.v; setPressed('#size', S.size); liveLoad(S.g.cx, S.g.cy, S.place); });
-$('#move').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !S.g || b.disabled) return; const h = S.g.size / 2, v = b.dataset.v;
-  const x = S.g.cx + (v === 'e' ? h : v === 'w' ? -h : 0), y = S.g.cy + (v === 'n' ? h : v === 's' ? -h : 0); liveLoad(x, y, NRE.gridRef(x, y, 6)); });
+function moveSquare(v) { if (!S.g) return; const h = S.g.size / 2, x = S.g.cx + (v === 'e' ? h : v === 'w' ? -h : 0), y = S.g.cy + (v === 'n' ? h : v === 's' ? -h : 0); liveLoad(x, y, NRE.gridRef(x, y, 6)); }
+$('#edges').addEventListener('click', e => { const b = e.target.closest('.edge'); if (b) moveSquare(b.dataset.v); });
 $('#find').addEventListener('submit', async e => {
   e.preventDefault(); const q = $('#q').value; if (!q.trim()) return;
   if (S.live === false) { status('This copy cannot reach the data services, so place search is off here. Try the four examples.'); return; }
@@ -780,24 +910,83 @@ $('#find').addEventListener('submit', async e => {
 });
 $('#fade').addEventListener('input', fadeBase);
 $('#ground').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !S.res) return; S.ground = b.dataset.v; setPressed('#ground', S.ground); if (NRE.CTX[S.ground]?.src === 'bgs' && !S.cx[S.ground]) { S.bgsBusy = {}; loadBgs(S.ground); } drawMap(); legend(); });
-$('#spp').addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (!b) return; const k = +b.dataset.k; S.spSel = S.spSel === k ? 0 : k; if (S.spSel) { S.lay.sp = true; syncLay(); const t = S.s41.get(k), o = S.sp.pri.find(x => x.k === k); $('#info').textContent = `${t.v || t.n}: ${o.mapped} records mapped${o.mapped < o.c ? ` of ${o.c}` : ''}${o.last ? ', latest ' + o.last : ''}.`; } spPanel(); drawMap(); legend(); if (S.spSel) $('#fig').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+$('#spl').addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (b) selectSpecies(+b.dataset.k, true); });
+$('#spf').addEventListener('change', e => { if (e.target.id === 'spt') S.spf.tier = +e.target.value; if (e.target.id === 'spg') S.spf.grp = e.target.value; if (S.spSel && !spShown(S.spSel)) S.spSel = 0; spDock(); if (S.res) { drawMap(); legend(); } });
+$('#spf').addEventListener('click', e => { if (e.target.id !== 'spon') return; S.lay.sp = !S.lay.sp; syncLay(); spDock(); if (S.res) { drawMap(); legend(); } });
+$('#spp').addEventListener('click', e => { const r = e.target.closest('tr[data-k]'); if (!r) return; const k = +r.dataset.k; if (!spShown(k)) { S.spf.tier = 3; S.spf.grp = ''; } setTab('species'); if (S.spSel === k) S.spSel = 0; selectSpecies(k, true); stage.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+$('#panel').addEventListener('click', e => { const b = e.target.closest('button[data-site]'); if (!b) return; if (phone()) closeDock(); const o = S.res.sites[+b.dataset.site], c = S.g.cell, x = (o.cx + .5) * c, y = (o.cy + .5) * c, R = Math.max(350, Math.sqrt(o.ha * 1e4) * 1.6); zoomTo(x - R, y - R, x + R, y + R); });
+$('#chip').addEventListener('click', () => setTab('plan'));
+/* ---- Dock ---- */
+function keepCentre(f) { const a = freeRect(); f(); const b = freeRect(); if (V.user) { V.tx += ((b[0] + b[2]) - (a[0] + a[2])) / 2; V.ty += ((b[1] + b[3]) - (a[1] + a[3])) / 2; } }
+function dockVars() { stage.style.setProperty('--dockh', dock.offsetHeight + 'px'); stage.style.setProperty('--dockw', phone() || dock.classList.contains('closed') ? '0px' : dock.offsetWidth + 24 + 'px'); }
+function setTab(t) { S.tab = t; keepCentre(() => dock.classList.remove('closed')); for (const b of document.querySelectorAll('.tabs button[data-t]')) b.setAttribute('aria-selected', String(b.dataset.t === t)); for (const p of document.querySelectorAll('.pane')) p.hidden = p.dataset.p !== t; dockVars(); if (!V.user && S.g) { fitView(); drawMap(); } else if (S.g) drawMap(); }
+function closeDock() { keepCentre(() => dock.classList.add('closed')); for (const b of document.querySelectorAll('.tabs button[data-t]')) b.setAttribute('aria-selected', 'false'); dockVars(); if (!V.user && S.g) fitView(); if (S.g) drawMap(); }
+$('.tabs').addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (!b) return; if (S.tab === b.dataset.t && !dock.classList.contains('closed') && phone()) closeDock(); else setTab(b.dataset.t); });
+$('#dockx').addEventListener('click', closeDock);
+/* ---- Zoom and pan ---- */
+const sxy = ev => { const r = stage.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
+$('#zin').addEventListener('click', () => { const [a, b, c, d] = freeRect(); zoomAt((a + c) / 2, (b + d) / 2, 1.6); });
+$('#zout').addEventListener('click', () => { const [a, b, c, d] = freeRect(); zoomAt((a + c) / 2, (b + d) / 2, 1 / 1.6); });
+$('#zfit').addEventListener('click', () => { fitView(); drawMap(); });
+function setFull(on) { stage.classList.toggle('full', on); document.body.style.overflow = on ? 'hidden' : ''; $('#full').setAttribute('aria-label', on ? 'Leave full screen' : 'Full screen'); $('#full').innerHTML = on ? '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 2v5H2M18 7h-5V2M13 18v-5h5M2 13h5v5"/></svg>' : '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/></svg>'; }
+$('#full').addEventListener('click', () => setFull(!full()));
+addEventListener('keydown', e => { if (e.key === 'Escape' && full()) setFull(false); });
+let drag = null;
+cv.addEventListener('mousedown', e => { if (e.button) return; drag = { x: e.clientX, y: e.clientY, tx: V.tx, ty: V.ty, moved: false }; });
+addEventListener('mousemove', e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!drag.moved && Math.abs(dx) + Math.abs(dy) > 4) { drag.moved = true; stage.classList.add('drag'); } if (drag.moved) { V.tx = drag.tx + dx; V.ty = drag.ty + dy; V.user = true; preview(); } });
+addEventListener('mouseup', e => { if (!drag) return; const m = drag.moved; drag = null; stage.classList.remove('drag'); if (!m && e.target === cv) infoAt(e, true); });
+cv.addEventListener('mousemove', e => { if (!drag) infoAt(e, false); });
+cv.addEventListener('dblclick', e => { const [x, y] = sxy(e); zoomAt(x, y, 2); });
+stage.addEventListener('wheel', e => {
+  if (e.target.closest('.dock')) return;
+  if (!(full() || e.ctrlKey || e.metaKey)) { hint('Hold Ctrl (⌘ on a Mac) and scroll to zoom, or use + and −'); return; }
+  e.preventDefault(); const [x, y] = sxy(e); zoomAt(x, y, Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0025)));
+}, { passive: false });
+let tg = null;
+function tState(e) { const p = [...e.touches].map(sxy), m = p.length > 1 ? [(p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2] : p[0], d = p.length > 1 ? Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]) : 0; return { m, d, n: p.length, k: V.k, tx: V.tx, ty: V.ty }; }
+cv.addEventListener('touchstart', e => {
+  const n = e.touches.length;
+  if (n >= 2 || full()) { e.preventDefault(); tg = tState(e); tg.moved = false; tg.t0 = Date.now(); tg.p0 = tg.m; }
+  else { const t = e.touches[0]; tg = { tap: true, x: t.clientX, y: t.clientY, t0: Date.now(), moved: false }; }
+}, { passive: false });
+cv.addEventListener('touchmove', e => {
+  if (!tg) return;
+  if (tg.tap) { const t = e.touches[0], dx = t.clientX - tg.x, dy = t.clientY - tg.y; if (Math.hypot(dx, dy) > 10) { if (Math.abs(dx) > Math.abs(dy) * 1.5 && !S.hinted) { S.hinted = 1; hint('Use two fingers to move the map, or tap ⤢ for full screen'); } tg = null; } return; }
+  e.preventDefault(); const c = tState(e); if (c.n !== tg.n) { tg = Object.assign(c, { moved: true }); return; }
+  if (Math.hypot(c.m[0] - tg.p0[0], c.m[1] - tg.p0[1]) > 6 || (tg.d && Math.abs(c.d - tg.d) > 6)) tg.moved = true;
+  const nk = tg.d ? kLim(tg.k * c.d / tg.d) : tg.k, wx = (tg.m[0] - tg.tx) / tg.k, wy = (tg.m[1] - tg.ty) / tg.k;
+  V.k = nk; V.tx = c.m[0] - wx * nk; V.ty = c.m[1] - wy * nk; V.user = true; preview();
+}, { passive: false });
+cv.addEventListener('touchend', e => {
+  if (!tg) return;
+  if (tg.tap) { if (Date.now() - tg.t0 < 500) infoAt({ clientX: tg.x, clientY: tg.y }, true); tg = null; return; }
+  if (!tg.moved && tg.n === 1 && Date.now() - tg.t0 < 500 && !e.touches.length) infoAt({ clientX: tg.p0[0] + stage.getBoundingClientRect().left, clientY: tg.p0[1] + stage.getBoundingClientRect().top }, true);
+  tg = e.touches.length && (full() || e.touches.length > 1) ? Object.assign(tState(e), { moved: true }) : null;
+});
 $('#base').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.base = b.dataset.v; S.anyTile = false; S.errN = 0; for (const [k, v] of tiles) if (!v.ok) tiles.delete(k); syncBase(); drawBase(); if (S.res) { drawMap(); legend(); } });
 function syncLay() { for (const b of document.querySelectorAll('#lay button')) b.setAttribute('aria-pressed', String(!!S.lay[b.dataset.v])); }
 $('#lay').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.lay[b.dataset.v] = !S.lay[b.dataset.v]; syncLay(); if (S.res) { drawMap(); legend(); } });
-function cellAt(ev) { const rc = cv.getBoundingClientRect(), g = S.g; const c = Math.floor((ev.clientX - rc.left) / rc.width * g.W), r = Math.floor((ev.clientY - rc.top) / rc.height * g.H); return c >= 0 && r >= 0 && c < g.W && r < g.H ? r * g.W + c : -1; }
-function infoAt(ev) {
-  if (!S.res) return; const i = cellAt(ev); if (i < 0) return; const d = S.d, r = S.res, bits = [refOf(i), NRE.LE[d.cls[i]]];
+function cellAt(ev) { const g = S.g, [x, y] = sxy(ev), mx = (x - V.tx) / V.k, my = (y - V.ty) / V.k, c = Math.floor(mx / g.cell), r = Math.floor(my / g.cell); return c >= 0 && r >= 0 && c < g.W && r < g.H ? r * g.W + c : -1; }
+function spAt(ev) { // nearest visible species record within 12 px
+  if (!S.lay.sp || !S.sp || !S.sp.pts || !S.s41) return null; const [x, y] = sxy(ev); let best = null, bd = 144;
+  for (const q of S.sp.pts) { if (q.k !== S.spSel && (!spShown(q.k) || (S.spSel && q.k !== S.spSel))) continue; const dx = V.tx + q.x * V.k - x, dy = V.ty + q.y * V.k - y, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = q; } }
+  return best;
+}
+function infoAt(ev, tap) {
+  if (!S.res) return;
+  const q = spAt(ev); if (q) { const t = S.s41.get(q.k); $('#info').textContent = `${t.v || t.n} · ${statusText(q.k)} · recorded ${q.yr || 'date unknown'}${q.u >= 0 ? `, placed to ${q.u >= 1000 ? (q.u / 1000).toFixed(1) + ' km' : q.u + ' m'}` : ', accuracy not stated'}${tap ? ' · tap the name in the Species tab to see all its records' : ''}`; return; }
+  const i = cellAt(ev); if (i < 0) { if (tap) $('#info').textContent = 'Outside the study square. Use the arrows on its edges to move it.'; return; } const d = S.d, r = S.res, bits = [refOf(i), NRE.LE[d.cls[i]]];
   if (d.phi[i]) bits.push('priority ' + NRE.GROUPS[d.phi[i]].toLowerCase());
   if (d.did[i]) bits.push(d.names[d.did[i]]); if (d.flags[i] & NRE.F.AW) bits.push('ancient woodland'); if (d.flags[i] & NRE.F.FZ3) bits.push('flood zone 3'); else if (d.flags[i] & NRE.F.FZ2) bits.push('flood zone 2');
   for (const k of ['alc', 'peat', 'rock', 'sup', 'cond']) { const L = S.cx[k]; if (!L || !L.lk.c[i]) continue; const C = NRE.CTX[k], nm = L.names[L.lk.n[i]]; bits.push(k === 'cond' ? 'SSSI ' + C.classes[L.lk.c[i]].toLowerCase() + (nm ? ' (' + nm + ')' : '') : k === 'rock' || k === 'sup' ? (nm || C.classes[L.lk.c[i]]) : C.classes[L.lk.c[i]]); }
   if (r.pick[i]) bits.push('new habitat site'); else if (r.score[i] > 0) bits.push('opportunity ' + Math.round(r.score[i] * 100));
   $('#info').textContent = bits.join(' · ');
 }
-cv.addEventListener('pointermove', infoAt); cv.addEventListener('click', infoAt);
 $('#copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(S.text || ''); $('#copied').textContent = 'Copied'; } catch { const s = getSelection(), rg = document.createRange(); rg.selectNodeContents($('#sheet')); s.removeAllRanges(); s.addRange(rg); $('#copied').textContent = 'Selected: copy it with your keyboard or menu'; } setTimeout(() => $('#copied').textContent = '', 4000); });
 if (window.self === window.top) { $('#print').hidden = false; $('#print').addEventListener('click', () => { try { window.print(); } catch {} }); }
 new MutationObserver(() => { if (S.res) { drawMap(); legend(); } }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (S.res) { drawMap(); legend(); } });
+if (phone()) closeDock(); else setTab('key');
 S.s41p = loadS41(); loadPreset('calder');
 }
 </script>

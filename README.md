@@ -21,6 +21,12 @@ Version 1 is still live at https://ollicle81.github.io/nature-recovery-engine/ (
 
 The connectivity model itself is unchanged. The new layers shape the design and the brief; they are not weighted in the network model.
 
+## Version 2.1: the map comes first
+
+- **A full-screen map.** The map fills the screen, and the basemap carries on past the study square, which is outlined. Drag to pan. Use + and −, double-click, pinch with two fingers, or hold Ctrl (⌘ on a Mac) and scroll to zoom. Full-screen mode frees one-finger and scroll-wheel moves. The arrows on the square's edges move it half a square.
+- **A side panel** with four tabs: Plan (habitat, headline numbers, land budget, sites; tap a site to zoom to it), Layers, Key and Species. On a phone it becomes a bottom sheet.
+- **Species by threat.** Each Section 41 species carries its GB or England Red List category and, for birds, its Birds of Conservation Concern list, from JNCC's Conservation Designations for UK Taxa (June 2026). The Species tab filters by threat (default: threatened only) and by group. Picking a species highlights and zooms to its records. Tapping a dot on the map names it. The full table, ordered by threat, sits below the map.
+
 ## Run it
 
 Static site, no build step. Serve the folder and open `index.html`:
@@ -33,7 +39,7 @@ On GitHub Pages it can map anywhere in England, because the browser fetches open
 
 - `index.html`: the page, the drawing and the brief writer
 - `engine.js`: the model (rasterising, least-cost spread, joining routes, scoring, before and after) and, new in v2, the context layers and species queries. Runs in the browser and in Node.
-- `s41.json`: the Section 41 species list matched to GBIF species keys (936 of 943 matched; the rest are aggregates or names GBIF merges with common species)
+- `s41.json`: the Section 41 species list matched to GBIF species keys (936 of 943 matched; the rest are aggregates or names GBIF merges with common species), with Red List category (`r`) and bird list (`b`) from JNCC
 - `d3-contour.js`: d3-array and d3-contour 4.0.2 (ISC licence), used to draw smooth map outlines
 - `presets/`: four example areas saved from live data in December 2026. `*.json` holds the model rasters, `*.ctx.json` the v2 layers and species.
 
@@ -48,6 +54,7 @@ On GitHub Pages it can map anywhere in England, because the browser fetches open
 - BGS Geology 625k, bedrock and superficial © UKRI, British Geological Survey
 - Species records: GBIF.org occurrence search, records since 2000. Each record keeps its publisher's licence (CC0, CC BY or CC BY-NC).
 - Section 41 list of species of principal importance in England, Defra and Natural England
+- Threat status: Conservation Designations for UK Taxa, JNCC (June 2026). Contains JNCC/NE/NRW/NatureScot data © copyright and database right 2026, Open Government Licence v3.0
 - Place search: postcodes.io
 - Basemaps: © OpenStreetMap contributors; Imagery © Esri, Maxar, Earthstar Geographics
 
