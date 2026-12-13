@@ -69,7 +69,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 .stage{scroll-margin-top:0;position:relative;height:100vh;height:100dvh;min-height:560px;background:var(--panel);overflow:hidden;-webkit-user-select:none;user-select:none;--dockw:376px;--dockh:44px}
 .stage.full{position:fixed;inset:0;height:auto;min-height:0;z-index:40}
 #lyr{position:absolute;inset:0;transform-origin:0 0}
-#lyr canvas,#lyr svg,#fx{position:absolute;inset:0;width:100%;height:100%}
+#lyr canvas,#lyr svg,#fx,#spc{position:absolute;inset:0;width:100%;height:100%}#spc{pointer-events:none}
 #bm,#ov,#fx{pointer-events:none}#ov,#fx{overflow:visible}#bm{transition:opacity .15s}
 #cv{cursor:grab;touch-action:pan-y}.stage.full #cv{touch-action:none}.stage.drag #cv{cursor:grabbing}
 #edges{position:absolute;inset:0;pointer-events:none}
@@ -140,6 +140,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 <main>
 <section class="stage" id="stage" aria-label="Map">
   <div id="lyr"><canvas id="bm" aria-hidden="true"></canvas><canvas id="cv" role="img" aria-label="Plan of the chosen square showing existing habitat and the best places for new habitat"></canvas><svg id="ov"></svg><div id="edges"></div></div>
+  <canvas id="spc" aria-hidden="true"></canvas>
   <svg id="fx" aria-hidden="true"></svg>
   <button class="chip" id="chip" type="button"></button>
   <div class="mapbtns"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button><button type="button" id="zfit" aria-label="Fit the square"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4.5" y="4.5" width="11" height="11"/><path d="M1 6V1h5M14 1h5v5M19 14v5h-5M6 19H1v-5"/></svg></button><button type="button" id="full" aria-label="Full screen"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/></svg></button></div>
@@ -292,8 +293,8 @@ function pal() {
       sup: [null, N(NAT.till, .52), N(NAT.alluv, .50), N(NAT.ochre, .58), N(NAT.peat, .75), N(NAT.taupe, .38), N(NAT.sand, .55), N(NAT.limey, .5), N(NAT.stone, .3)]
     }))((h, t) => N(h, t, d ? .62 : .9)),
     cond: [null, hex('#4E7A57'), hex(NAT.amber), hex(NAT.rust), hex(NAT.oxblood), hex(NAT.char), hex(NAT.grey)].map(c => c && (d ? mix(c, hex('#ffffff'), .25) : c)),
-    sp: Object.fromEntries([['Plants', '#4E7A57'], ['Fungi and lichens', '#8C6E5A'], ['Birds', '#4F6E8C'], ['Mammals', '#6E5847'], ['Amphibians', '#5E8F86'], ['Reptiles', NAT.olive],
-      ['Fish', '#4A87A0'], ['Insects', '#B08A35'], ['Molluscs', NAT.heather], ['Other invertebrates', NAT.slate], ['Other', NAT.grey]].map(([k, h]) => [k, d ? mix(hex(h), hex('#ffffff'), .3) : hex(h)]))
+    sp: Object.fromEntries([['Plants', '#3E9E57'], ['Fungi and lichens', '#B8794D'], ['Birds', '#3A87D0'], ['Mammals', '#B0673A'], ['Amphibians', '#1FA897'], ['Reptiles', '#9AAA2A'],
+      ['Fish', '#1797BE'], ['Insects', '#E0A81E'], ['Molluscs', '#B15AA3'], ['Other invertebrates', '#7F6FD0'], ['Other', '#8E8E8A']].map(([k, h]) => [k, d ? mix(hex(h), hex('#ffffff'), .12) : hex(h)]))
   };
 }
 function mix(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
@@ -317,14 +318,14 @@ function clampPan() { const g = S.g, [W, H] = ssz(), sw = g.size * V.k, m = 90; 
 let rT = 0, lastR = 0;
 function preview() {
   if (!S.g || !VR.k) return; clampPan(); const a = V.k / VR.k;
-  lyr.style.transform = `matrix(${a},0,0,${a},${V.tx - a * VR.tx},${V.ty - a * VR.ty})`; drawFixed();
+  lyr.style.transform = `matrix(${a},0,0,${a},${V.tx - a * VR.tx},${V.ty - a * VR.ty})`; drawFixed(); drawSpecies();
   clearTimeout(rT); const now = performance.now();
   if (now - lastR > 420) { lastR = now; requestAnimationFrame(() => drawMap()); } else rT = setTimeout(() => { lastR = performance.now(); drawMap(); }, 130);
 }
 function zoomAt(sx, sy, f) { if (!V.k) return; const nk = kLim(V.k * f), a = nk / V.k; V.tx = sx - (sx - V.tx) * a; V.ty = sy - (sy - V.ty) * a; V.k = nk; V.user = true; preview(); }
 function zoomTo(x0, y0, x1, y1, maxK) { // fit a box in metres into the free area
   const [a, b, c, d] = freeRect(), pad = 50, w = Math.max(10, x1 - x0), h = Math.max(10, y1 - y0);
-  V.k = kLim(Math.min((c - a - 2 * pad) / w, (d - b - 2 * pad) / h, maxK || 1e9)); V.tx = (a + c) / 2 - (x0 + x1) / 2 * V.k; V.ty = (b + d) / 2 - (y0 + y1) / 2 * V.k; V.user = true; clampPan(); drawMap();
+  V.k = kLim(Math.max(V.k0, Math.min((c - a - 2 * pad) / w, (d - b - 2 * pad) / h, maxK || 1e9))); V.tx = (a + c) / 2 - (x0 + x1) / 2 * V.k; V.ty = (b + d) / 2 - (y0 + y1) / 2 * V.k; V.user = true; clampPan(); drawMap();
 }
 function hint(t) { const h = $('#hint'); h.textContent = t; h.hidden = false; clearTimeout(S.hintT); S.hintT = setTimeout(() => h.hidden = true, 1600); }
 function ringsPath(rings, it) {
@@ -453,22 +454,12 @@ function drawMap() {
     }
     for (const o of S.cx.cond.items) haloStroke(cx, o.path, css(P.bg), css(P.cond[o.c]), [], 1.7, u);
   }
-  if (S.lay.sp && S.sp && S.sp.pts) {
-    const sel = S.spSel, bg = css(P.bg);
-    for (const pass of [0, 1]) for (const q of S.sp.pts) {
-      const sp = S.s41 && S.s41.get(q.k); if (!sp || (q.k !== sel && !spShown(q.k))) continue; const on = !sel || sel === q.k; if ((pass === 1) !== (on && !!sel)) continue;
-      const col = css(P.sp[sp.g] || P.sp.Other), rr = (sel === q.k ? 5.6 : 4.2) * u;
-      cx.globalAlpha = on ? 1 : .18; cx.beginPath(); cx.arc(q.x, q.y, rr, 0, 6.2832);
-      cx.lineWidth = 1.4 * u; cx.strokeStyle = bg; cx.stroke(); cx.fillStyle = col; cx.fill();
-    }
-    cx.globalAlpha = 1;
-  }
   cx.restore();
   // beyond the study square: a veil over the basemap, then the frame
   cx.beginPath(); cx.rect(-1e6, -1e6, 2e6 + g.size, 2e6 + g.size); cx.rect(0, 0, g.size, g.size);
   if (onMap) { cx.fillStyle = css(P.bg); cx.globalAlpha = .42; cx.fill('evenodd'); cx.globalAlpha = 1; }
   const fr = new Path2D(); fr.rect(0, 0, g.size, g.size); haloStroke(cx, fr, css(P.bg), css(P.ink), [], 1.6, u);
-  drawOverlay(W, H); drawFixed();
+  drawOverlay(W, H); drawFixed(); drawSpecies();
 }
 function drawOverlay(W, H) {
   const r = S.res, g = S.g, k = VR.k * g.cell, X = m => VR.tx + m * VR.k, Y = m => VR.ty + m * VR.k; let s = '';
@@ -491,6 +482,22 @@ function drawOverlay(W, H) {
   if (S.live !== false) for (const [d, x, y, t] of [['n', X(g.size / 2), Y(0) - 24, '↑'], ['s', X(g.size / 2), Y(g.size) + 24, '↓'], ['w', X(0) - 24, Y(g.size / 2), '←'], ['e', X(g.size) + 24, Y(g.size / 2), '→']])
     if (x > 24 && y > 24 && x < W - 24 && y < H - 24) e += `<button type="button" class="edge" data-v="${d}" style="left:${x}px;top:${y}px" aria-label="Move the square ${{ n: 'north', s: 'south', w: 'west', e: 'east' }[d]}">${t}</button>`;
   $('#edges').innerHTML = e;
+}
+// species records: own canvas, drawn at the live view so dots stay the same size while zooming
+function drawSpecies() {
+  const c = $('#spc'), [W, H] = ssz(), dpr = Math.min(3, Math.max(1.5, devicePixelRatio || 1));
+  if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
+  const cx = c.getContext('2d'); cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, c.width, c.height);
+  if (!S.lay.sp || !S.sp || !S.sp.pts || !S.s41 || !V.k) return;
+  const P = pal(), g = S.g, sel = S.spSel, ring = css(P.bg), r = sel ? 6.5 : 5.2;
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.save(); cx.beginPath(); cx.rect(V.tx, V.ty, g.size * V.k, g.size * V.k); cx.clip();
+  const by = new Map();
+  for (const q of S.sp.pts) { if (sel ? q.k !== sel : !spShown(q.k)) continue; const t = S.s41.get(q.k); if (!t) continue; const x = V.tx + q.x * V.k, y = V.ty + q.y * V.k; if (x < -9 || y < -9 || x > W + 9 || y > H + 9) continue; (by.get(t.g) || by.set(t.g, []).get(t.g)).push(x, y); }
+  for (const [gn, a] of by) {
+    cx.beginPath(); for (let i = 0; i < a.length; i += 2) { cx.moveTo(a[i] + r, a[i + 1]); cx.arc(a[i], a[i + 1], r, 0, 6.2832); }
+    cx.lineWidth = 2.4; cx.strokeStyle = ring; cx.stroke(); cx.fillStyle = css(P.sp[gn] || P.sp.Other); cx.fill();
+  }
+  cx.restore();
 }
 // scale bar and north arrow follow the live view, not the drawn one
 function drawFixed() {
@@ -796,7 +803,8 @@ function selectSpecies(k, zoom) {
     $('#info').textContent = `${t.v || t.n}: ${statusText(k)}. ${o.mapped} record${o.mapped === 1 ? '' : 's'} on the map${o.mapped < o.c ? ` of ${o.c}` : ''}${o.last ? ', latest ' + o.last : ''}.`;
     const pts = S.sp.pts.filter(q => q.k === k);
     if (zoom && phone()) closeDock();
-    if (zoom && pts.length) { const xs = pts.map(q => q.x), ys = pts.map(q => q.y), pad = 250; zoomTo(Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) + pad, Math.max(...ys) + pad, V.k0 * 4); }
+    if (zoom && pts.length) { const xs = pts.map(q => q.x), ys = pts.map(q => q.y), pad = 250, x0 = Math.min(...xs) - pad, y0 = Math.min(...ys) - pad, x1 = Math.max(...xs) + pad, y1 = Math.max(...ys) + pad;
+      if ((x1 - x0) > S.g.size * .6 || (y1 - y0) > S.g.size * .6) { fitView(); drawMap(); } else zoomTo(x0, y0, x1, y1, V.k0 * 4); }
   }
   spDock(); drawMap(); legend();
 }
@@ -967,8 +975,8 @@ function syncLay() { for (const b of document.querySelectorAll('#lay button')) b
 $('#lay').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.lay[b.dataset.v] = !S.lay[b.dataset.v]; syncLay(); if (S.res) { drawMap(); legend(); } });
 function cellAt(ev) { const g = S.g, [x, y] = sxy(ev), mx = (x - V.tx) / V.k, my = (y - V.ty) / V.k, c = Math.floor(mx / g.cell), r = Math.floor(my / g.cell); return c >= 0 && r >= 0 && c < g.W && r < g.H ? r * g.W + c : -1; }
 function spAt(ev) { // nearest visible species record within 12 px
-  if (!S.lay.sp || !S.sp || !S.sp.pts || !S.s41) return null; const [x, y] = sxy(ev); let best = null, bd = 144;
-  for (const q of S.sp.pts) { if (q.k !== S.spSel && (!spShown(q.k) || (S.spSel && q.k !== S.spSel))) continue; const dx = V.tx + q.x * V.k - x, dy = V.ty + q.y * V.k - y, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = q; } }
+  if (!S.lay.sp || !S.sp || !S.sp.pts || !S.s41) return null; const [x, y] = sxy(ev); let best = null, bd = 196;
+  for (const q of S.sp.pts) { if (S.spSel ? q.k !== S.spSel : !spShown(q.k)) continue; const dx = V.tx + q.x * V.k - x, dy = V.ty + q.y * V.k - y, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = q; } }
   return best;
 }
 function infoAt(ev, tap) {
