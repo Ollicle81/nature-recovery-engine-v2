@@ -19,7 +19,7 @@
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
-.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(24px,3vw,48px) clamp(16px,2.5vw,40px)}.wrap{max-width:none;margin:0}
 h1,h2,h3,h4{font-weight:600;letter-spacing:-.02em;margin:0;text-wrap:balance}
 h2{font-size:clamp(28px,3.4vw,40px);line-height:1.1}
 p{margin:0 0 .8em;max-width:68ch}.cap{font-size:14px;color:var(--mute);line-height:1.45}
@@ -31,11 +31,13 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
 <body>
 
 <style>
-.top{padding-bottom:0}
-.head{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px 48px;align-items:end;border-top:2px solid var(--ink);padding-top:18px}
-h1{font-size:clamp(32px,4.2vw,56px);line-height:1.02}
-.lead{font-size:clamp(18px,1.6vw,21px);line-height:1.45;margin:0}
-.ctl{margin:22px 0 18px;max-width:860px}.chips{margin-top:10px}
+.top{padding-top:12px;padding-bottom:10px;border-top:3px solid var(--ink)}
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:10px 48px;align-items:start}
+.ttl .lab{margin-bottom:2px}
+h1{font-size:clamp(24px,2.1vw,32px);line-height:1.08}
+.lead{font-size:15px;line-height:1.45;margin:6px 0 0;color:var(--mute);max-width:62ch}
+.ctl{margin:0}.ctl .lab{margin-bottom:4px}.chips{margin-top:8px}
+.top .find input,.top .btn{min-height:40px}.top .chips button{min-height:36px}.top .status{margin-top:6px;min-height:0}
 .find{display:flex;gap:8px}
 .find input{flex:1;font:400 16px/1 Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--ink);border-radius:2px;padding:0 12px;min-height:44px}
 .btn,.seg button{font:500 15px/1 Inter,system-ui,sans-serif;color:var(--ink);background:none;border:1px solid var(--ink);border-radius:2px;padding:0 16px;min-height:44px;cursor:pointer}
@@ -49,13 +51,13 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 .chips button{font:400 14px/1.2 Inter,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:0;border-radius:2px;padding:0 12px;min-height:44px;cursor:pointer}
 .chips button[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--ink)}
 .status{font-size:14px;color:var(--mute);margin:8px 0 0;min-height:1.45em}
-@media(max-width:860px){.head,.ctl{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.head,.ctl{grid-template-columns:minmax(0,1fr)}.lead{display:none}}
 @media(max-width:600px){.chips{display:grid;grid-template-columns:1fr 1fr}.chips button{font-size:13px;text-align:left}.seg{width:100%}.seg button{flex:1 1 auto;padding:0 10px}}
 </style>
-<header class="band top"><div class="wrap">
-  <div class="head">
-    <div><p class="lab" style="color:var(--mute)">Nature Recovery Opportunity Engine · version 2</p><h1>Where new habitat joins up the most</h1></div>
-    <p class="lead">Pick a place in England and a habitat. The engine maps what is already there, finds the gaps that keep it apart, and spends a small land budget where it joins up most. Then it writes the brief.</p>
+<header class="band top"><div class="wrap head">
+  <div class="ttl">
+    <p class="lab" style="color:var(--mute)">Nature Recovery Opportunity Engine · version 2</p><h1>Where new habitat joins up the most</h1>
+    <p class="lead">Pick a place in England and a habitat. The engine maps what is there, finds the gaps that keep it apart, spends a small land budget where it joins up most, then writes the brief.</p>
   </div>
   <div class="ctl">
     <p class="lab" id="findlab">Place: postcode, town, grid reference or lat, long</p>
@@ -72,7 +74,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 .pagetabs button:hover{color:var(--ink)}
 .pagetabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
 [data-page][hidden]{display:none!important}
-.stage{scroll-margin-top:53px;position:relative;height:calc(100vh - 53px);height:calc(100dvh - 53px);min-height:560px;background:var(--panel);overflow:hidden;-webkit-user-select:none;user-select:none;--dockw:376px;--dockh:44px}
+.stage{scroll-margin-top:53px;position:relative;height:calc(100vh - 53px);height:calc(100dvh - 53px);min-height:560px;background:var(--panel);overflow:hidden;overflow:clip;-webkit-user-select:none;user-select:none;--dockw:376px;--dockh:44px}
 .stage.full{position:fixed;inset:0;height:auto;min-height:0;z-index:40}
 #lyr{position:absolute;inset:0;transform-origin:0 0}
 #lyr canvas,#lyr svg,#fx,#spc{position:absolute;inset:0;width:100%;height:100%}#spc{pointer-events:none}
@@ -187,10 +189,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 <style>
 .briefband{background:var(--panel)}
 .bhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 24px;margin-bottom:20px}
-.sheet{background:var(--sheet);max-width:900px;padding:clamp(22px,4vw,48px);box-shadow:0 1px 0 var(--rule)}
+.sheet{background:var(--sheet);max-width:none;padding:clamp(22px,4vw,48px);box-shadow:0 1px 0 var(--rule)}
 .sheet h3{font-size:26px;line-height:1.15;margin:4px 0 6px}
 .sheet h4{font-size:15px;font-weight:600;letter-spacing:0;border-top:.5px solid var(--ink);padding-top:10px;margin:22px 0 8px}
-.sheet p,.sheet li{font-size:15.5px;line-height:1.5}
+.sheet p,.sheet li{font-size:15.5px;line-height:1.5;max-width:110ch}
 .sheet ul{margin:0;padding-left:1.1em}.sheet li{margin:0 0 4px}
 .meta{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:14px;color:var(--mute)}
 .sheet table{width:100%;border-collapse:collapse;font-size:14.5px}
@@ -211,10 +213,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 </div></section>
 
 <style>
-.how{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 48px}
+.how{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:8px 40px}
 .how h3{font-size:19px;margin:18px 0 6px;border-top:.5px solid var(--ink);padding-top:10px}
 .how p{font-size:16px}
-.src{columns:2;column-gap:48px;font-size:14px;color:var(--mute);padding-left:1.1em}.src li{margin:0 0 6px;break-inside:avoid}
+.src{columns:3 380px;column-gap:40px;font-size:14px;color:var(--mute);padding-left:1.1em}.src li{margin:0 0 6px;break-inside:avoid}
 @media(max-width:760px){.how{grid-template-columns:minmax(0,1fr)}.src{columns:1}}
 </style>
 <section class="band" id="method" data-page="how" hidden><div class="wrap">
@@ -574,7 +576,7 @@ function drawBase() {
   }
 }
 function syncBase() { for (const b of document.querySelectorAll('#base button')) b.setAttribute('aria-pressed', String(b.dataset.v === S.base)); }
-const ro = new ResizeObserver(() => { if (!S.g || !stage.clientWidth) return; if (!V.user) fitView(); dockVars(); drawMap(); }); ro.observe(stage);
+const ro = new ResizeObserver(() => { if (!S.g || !stage.clientWidth) return; if (!V.user) fitView(); dockVars(); drawMap(); }); ro.observe(stage); stage.addEventListener('scroll', () => { stage.scrollLeft = 0; stage.scrollTop = 0; });
 
 function legend() {
   const P = pal(), nm = S.res.fc.name, one = c => `<i style="background:${css(c)}"></i>`, many = a => `<i class="rp">${a.map(c => `<b style="background:${css(c)}"></b>`).join('')}</i>`;
