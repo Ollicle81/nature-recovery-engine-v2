@@ -78,7 +78,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 .chip b{font-weight:600}.chip:empty{display:none}
 .mapbtns{position:absolute;right:calc(var(--dockw) + 12px);bottom:16px;display:grid;gap:6px}
 .mapbtns button{width:44px;height:44px;background:var(--bg);color:var(--ink);border:1px solid var(--ink);border-radius:2px;font:400 24px/1 Inter,system-ui,sans-serif;cursor:pointer;display:grid;place-items:center;padding:0}
-.readout{position:absolute;left:12px;bottom:32px;margin:0;max-width:min(600px,calc(100% - var(--dockw) - 90px));background:color-mix(in srgb,var(--bg) 92%,transparent);padding:6px 10px;font-size:13.5px;line-height:1.4;pointer-events:none}
+.readout{position:absolute;left:12px;right:calc(var(--dockw) + 68px);bottom:30px;margin:0;max-width:none;background:#2D3D39;color:#F6EFED;border-left:5px solid var(--acc);padding:10px 16px;font:500 15.5px/1.45 Inter,system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.22);pointer-events:none}
 .readout:empty{display:none}
 .attr{position:absolute;left:12px;bottom:8px;font-size:11px;line-height:1.3;color:var(--ink);background:color-mix(in srgb,var(--bg) 82%,transparent);padding:1px 5px;max-width:60%;pointer-events:none}
 .hint{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);background:rgba(27,37,34,.86);color:#fff;padding:12px 18px;font-size:15px;line-height:1.4;pointer-events:none;border-radius:2px;max-width:80%;text-align:center}.hint[hidden]{display:none}
@@ -125,7 +125,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
   .dock.closed{bottom:0}
   .chip{right:12px;max-width:none}
   .mapbtns{right:10px;bottom:auto;top:84px}
-  .readout{bottom:calc(var(--dockh) + 10px);max-width:calc(100% - 24px)}
+  .readout{bottom:calc(var(--dockh) + 10px);right:12px;font-size:14.5px;padding:8px 12px}
   .attr{bottom:calc(var(--dockh) + 2px);left:auto;right:6px;max-width:70%}
   .readout{bottom:calc(var(--dockh) + 26px)}
 }
@@ -491,8 +491,8 @@ function drawSpecies() {
   if (!S.lay.sp || !S.sp || !S.sp.pts || !S.s41 || !V.k) return;
   const P = pal(), g = S.g, sel = S.spSel, ring = css(P.bg), r = sel ? 4.9 : 3.9;
   cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.save(); cx.beginPath(); cx.rect(V.tx, V.ty, g.size * V.k, g.size * V.k); cx.clip();
-  const by = new Map();
-  for (const q of S.sp.pts) { if (sel ? q.k !== sel : !spShown(q.k)) continue; const t = S.s41.get(q.k); if (!t) continue; const x = V.tx + q.x * V.k, y = V.ty + q.y * V.k; if (x < -9 || y < -9 || x > W + 9 || y > H + 9) continue; (by.get(t.g) || by.set(t.g, []).get(t.g)).push(x, y); }
+  const by = new Map(), stk = [];
+  for (const q of S.sp.pts) { if (sel ? q.k !== sel : !spShown(q.k)) continue; const t = S.s41.get(q.k); if (!t) continue; const x = V.tx + q.x * V.k, y = V.ty + q.y * V.k; if (x < -9 || y < -9 || x > W + 9 || y > H + 9) continue; (by.get(t.g) || by.set(t.g, []).get(t.g)).push(x, y); if (q.n > 1) stk.push(x, y, q.n); }
   for (const [gn, a] of by) {
     cx.beginPath(); for (let i = 0; i < a.length; i += 2) { cx.moveTo(a[i] + r, a[i + 1]); cx.arc(a[i], a[i + 1], r, 0, 6.2832); }
     const col = css(P.sp[gn] || P.sp.Other);
@@ -500,6 +500,14 @@ function drawSpecies() {
       cx.save(); cx.shadowColor = col; cx.shadowBlur = 10; cx.fillStyle = col; cx.fill(); cx.restore();
       cx.lineWidth = 5; cx.strokeStyle = css(P.ink); cx.stroke(); cx.lineWidth = 2.6; cx.strokeStyle = ring; cx.stroke(); cx.fillStyle = col; cx.fill();
     } else { cx.lineWidth = 2; cx.strokeStyle = ring; cx.stroke(); cx.fillStyle = col; cx.fill(); }
+  }
+  // how many records share a dot: always for a picked species, and for crowded spots otherwise
+  cx.font = '600 12px Inter, system-ui, sans-serif'; cx.textBaseline = 'middle';
+  for (let i = 0; i < stk.length; i += 3) {
+    const n = stk[i + 2]; if (!sel && n < 5) continue;
+    const s = String(n), w = Math.max(17, cx.measureText(s).width + 9), x = stk[i] + r + 2, y = stk[i + 1] - r - 5;
+    cx.fillStyle = css(P.ink); cx.beginPath(); cx.roundRect ? cx.roundRect(x, y - 8.5, w, 17, 8.5) : cx.rect(x, y - 8.5, w, 17); cx.fill();
+    cx.fillStyle = ring; cx.textAlign = 'center'; cx.fillText(s, x + w / 2, y + .5);
   }
   // the record last tapped on the map: an orange ring
   const t = S.spTap; if (t && (sel ? t.k === sel : spShown(t.k))) { const x = V.tx + t.x * V.k, y = V.ty + t.y * V.k; cx.beginPath(); cx.arc(x, y, r + 6, 0, 6.2832); cx.lineWidth = 4.5; cx.strokeStyle = ring; cx.stroke(); cx.lineWidth = 2.5; cx.strokeStyle = '#CD8161'; cx.stroke(); }
@@ -572,7 +580,7 @@ function legend() {
   const GL = S.ground !== 'cover' && S.cx[S.ground];
   if (GL) { const C = NRE.CTX[S.ground]; it.push(['h', C.title]); it.push(...[...GL.cov.keys()].sort((a, b) => a - b).map(c => [one(P.ctx[S.ground][c]), C.classes[c]])); }
   if (S.lay.cond && S.cx.cond) { const C = NRE.CTX.cond; it.push(['h', 'SSSI condition']); it.push(...[...new Set(S.cx.cond.items.map(o => o.c))].sort().map(c => [`<i style="background:repeating-linear-gradient(-45deg,${css(P.cond[c])} 0 1.5px,transparent 1.5px 4px);border:1.5px solid ${css(P.cond[c])}"></i>`, C.classes[c]])); }
-  if (S.lay.sp && S.sp && S.sp.pts && S.s41) { it.push(['h', 'Priority species: ' + spFilterLabel().toLowerCase()]); const gs = [...new Set(S.sp.pts.filter(q => spShown(q.k) || q.k === S.spSel).map(q => (S.s41.get(q.k) || {}).g).filter(Boolean))].sort((a, b) => NRE.SPG.indexOf(a) - NRE.SPG.indexOf(b)); it.push(...gs.map(gn => [`<span class="dot" style="background:${css(P.sp[gn])}"></span>`, gn]), ['', 'Tap a dot for its date and how precisely it was placed']); }
+  if (S.lay.sp && S.sp && S.sp.pts && S.s41) { it.push(['h', 'Priority species: ' + spFilterLabel().toLowerCase()]); const gs = [...new Set(S.sp.pts.filter(q => spShown(q.k) || q.k === S.spSel).map(q => (S.s41.get(q.k) || {}).g).filter(Boolean))].sort((a, b) => NRE.SPG.indexOf(a) - NRE.SPG.indexOf(b)); it.push(...gs.map(gn => [`<span class="dot" style="background:${css(P.sp[gn])}"></span>`, gn]), ['', 'A number by a dot counts the records at that spot. Tap a dot for its dates and accuracy']); }
   if (!S.lay.sp) it.push(['h', 'Species'], ['', 'Turn on Priority species in Layers, or pick one in the Species tab.']);
   $('#legend').innerHTML = it.map(([sw, t]) => sw === 'h' ? `<h5>${esc(t)}</h5>` : `<span>${sw}${esc(t)}</span>`).join('');
 }
@@ -727,9 +735,16 @@ function spGroups(sp) {
   return g;
 }
 function setSp(sp) {
-  const pts = (sp.pts || []).map(q => Array.isArray(q) ? { k: q[0], x: q[1], y: q[2], yr: q[3], u: q[4] } : q), last = new Map(), mapped = new Map();
-  for (const q of pts) { last.set(q.k, Math.max(last.get(q.k) || 0, q.yr)); mapped.set(q.k, (mapped.get(q.k) || 0) + 1); }
-  S.sp = { failed: sp.failed || 0, total: sp.total, nsp: sp.nsp, groups: spGroups(sp), pts, pri: (sp.pri || []).map(([k, c]) => ({ k, c, last: last.get(k) || 0, mapped: mapped.get(k) || 0 })).filter(o => !S.s41 || S.s41.has(o.k)) };
+  // records of one species at exactly the same spot (repeat visits, or a grid reference's centre) become one dot with a count
+  const raw = (sp.pts || []).map(q => Array.isArray(q) ? { k: q[0], x: q[1], y: q[2], yr: q[3], u: q[4] } : q), at = new Map(), last = new Map(), mapped = new Map(), places = new Map();
+  for (const q of raw) {
+    const id = q.k + ',' + q.x + ',' + q.y, o = at.get(id);
+    if (o) { o.n++; if (q.yr) { o.yr = Math.max(o.yr, q.yr); o.y0 = o.y0 ? Math.min(o.y0, q.yr) : q.yr; } if (q.u >= 0 && (o.u < 0 || q.u < o.u)) o.u = q.u; }
+    else { at.set(id, { ...q, n: 1, y0: q.yr }); places.set(q.k, (places.get(q.k) || 0) + 1); }
+    last.set(q.k, Math.max(last.get(q.k) || 0, q.yr)); mapped.set(q.k, (mapped.get(q.k) || 0) + 1);
+  }
+  const pts = [...at.values()];
+  S.sp = { failed: sp.failed || 0, total: sp.total, nsp: sp.nsp, groups: spGroups(sp), pts, pri: (sp.pri || []).map(([k, c]) => ({ k, c, last: last.get(k) || 0, mapped: mapped.get(k) || 0, places: places.get(k) || 0 })).filter(o => !S.s41 || S.s41.has(o.k)) };
   S.spSel = 0; spPanel(); if (S.res) { drawMap(); legend(); brief(); }
 }
 async function liveSpecies(g) {
@@ -781,7 +796,7 @@ function spDock() {
     <div class="tog" style="margin-top:10px"><button type="button" id="spon" aria-pressed="${!!S.lay.sp}">Show on map</button></div>`;
   const vis = pri.filter(o => spShown(o.k)).sort((a, b) => tierOf(a.k) - tierOf(b.k) || b.c - a.c);
   l.innerHTML = (vis.length ? '' : '<p class="cap" style="margin-top:10px">None recorded at this level. Widen the filter.</p>') + vis.map(o => { const t = S.s41.get(o.k);
-    return `<button type="button" data-k="${o.k}" aria-pressed="${S.spSel === o.k}"><span class="dot" style="background:${css(P.sp[t.g])}"></span><span>${esc(t.v || t.n)}${badges(o.k)}${t.v ? `<br><i>${esc(t.n)}</i>` : ''}</span><span class="n">${o.mapped ? o.mapped + (o.mapped >= 300 && o.c > o.mapped ? '+' : '') + ' on map' : 'not mapped'}</span></button>`; }).join('');
+    return `<button type="button" data-k="${o.k}" aria-pressed="${S.spSel === o.k}"><span class="dot" style="background:${css(P.sp[t.g])}"></span><span>${esc(t.v || t.n)}${badges(o.k)}${t.v ? `<br><i>${esc(t.n)}</i>` : ''}</span><span class="n">${o.mapped ? o.mapped + (o.mapped >= 300 && o.c > o.mapped ? '+' : '') + ' on map' + (o.places < o.mapped ? `<br>at ${o.places} spot${o.places === 1 ? '' : 's'}` : '') : 'not mapped'}</span></button>`; }).join('');
 }
 function spPanel() {
   spDock();
@@ -806,18 +821,15 @@ function selectSpecies(k, zoom) {
   S.spSel = S.spSel === k ? 0 : k; S.spTap = null;
   if (S.spSel) {
     S.lay.sp = true; syncLay(); const t = S.s41.get(k), o = S.sp.pri.find(x => x.k === k);
-    $('#info').textContent = `${t.v || t.n}: ${statusText(k)}. ${o.mapped} record${o.mapped === 1 ? '' : 's'} on the map${o.mapped < o.c ? ` of ${o.c}` : ''}${o.last ? ', latest ' + o.last : ''}.`;
-    const pts = S.sp.pts.filter(q => q.k === k);
-    if (zoom && phone()) closeDock();
-    if (zoom && pts.length) { const xs = pts.map(q => q.x), ys = pts.map(q => q.y), pad = 250, x0 = Math.min(...xs) - pad, y0 = Math.min(...ys) - pad, x1 = Math.max(...xs) + pad, y1 = Math.max(...ys) + pad;
-      if ((x1 - x0) > S.g.size * .6 || (y1 - y0) > S.g.size * .6) { fitView(); drawMap(); } else zoomTo(x0, y0, x1, y1, V.k0 * 4); }
+    $('#info').textContent = `${t.v || t.n}: ${statusText(k)}. ${o.mapped} record${o.mapped === 1 ? '' : 's'} on the map${o.mapped < o.c ? ` of ${o.c}` : ''}${o.places < o.mapped ? `, at ${o.places} spot${o.places === 1 ? '' : 's'} (the number by a dot is how many records share it)` : ''}${o.last ? '; latest ' + o.last : ''}.`;
+    if (zoom && phone()) closeDock(); // the view stays where it is: only the dots change
   }
   spDock(); drawMap(); legend();
 }
 function nearSpecies(o, m, thrFirst) {
   if (!S.sp || !S.sp.pts || !S.s41) return [];
   const g = S.g, x = (o.cx + .5) * g.cell, y = (o.cy + .5) * g.cell, c = new Map();
-  for (const q of S.sp.pts) if (q.u >= 0 && q.u <= 250 && (q.x - x) ** 2 + (q.y - y) ** 2 <= m * m) c.set(q.k, (c.get(q.k) || 0) + 1);
+  for (const q of S.sp.pts) if (q.u >= 0 && q.u <= 250 && (q.x - x) ** 2 + (q.y - y) ** 2 <= m * m) c.set(q.k, (c.get(q.k) || 0) + q.n);
   return [...c].sort((a, b) => (thrFirst ? tierOf(a[0]) - tierOf(b[0]) : 0) || b[1] - a[1]).map(([k]) => { const t = S.s41.get(k); return t.v || t.n; });
 }
 async function loadBgs(k, quiet) {
@@ -987,7 +999,7 @@ function spAt(ev) { // nearest visible species record within 12 px
 }
 function infoAt(ev, tap) {
   if (!S.res) return;
-  const q = spAt(ev); if (tap && S.spTap !== q) { S.spTap = q; drawSpecies(); } if (q) { const t = S.s41.get(q.k); $('#info').textContent = `${t.v || t.n} · ${statusText(q.k)} · recorded ${q.yr || 'date unknown'}${q.u >= 0 ? `, placed to ${q.u >= 1000 ? (q.u / 1000).toFixed(1) + ' km' : q.u + ' m'}` : ', accuracy not stated'}${tap ? ' · tap the name in the Species tab to see all its records' : ''}`; return; }
+  const q = spAt(ev); if (tap && S.spTap !== q) { S.spTap = q; drawSpecies(); } if (q) { const t = S.s41.get(q.k); $('#info').textContent = `${t.v || t.n} · ${statusText(q.k)} · ${q.n > 1 ? `${q.n} records at this spot, ${q.y0 && q.y0 !== q.yr ? q.y0 + ' to ' + q.yr : q.yr || 'dates unknown'}` : 'recorded ' + (q.yr || 'date unknown')}${q.u >= 0 ? `, placed to ${q.u >= 1000 ? (q.u / 1000).toFixed(1) + ' km' : q.u + ' m'}` : ', accuracy not stated'}${tap ? ' · tap the name in the Species tab to see all its records' : ''}`; return; }
   const i = cellAt(ev); if (i < 0) { if (tap) $('#info').textContent = 'Outside the study square. Use the arrows on its edges to move it.'; return; } const d = S.d, r = S.res, bits = [refOf(i), NRE.LE[d.cls[i]]];
   if (d.phi[i]) bits.push('priority ' + NRE.GROUPS[d.phi[i]].toLowerCase());
   if (d.did[i]) bits.push(d.names[d.did[i]]); if (d.flags[i] & NRE.F.AW) bits.push('ancient woodland'); if (d.flags[i] & NRE.F.FZ3) bits.push('flood zone 3'); else if (d.flags[i] & NRE.F.FZ2) bits.push('flood zone 2');
